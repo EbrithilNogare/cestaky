@@ -1,6 +1,6 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { najdiKurz } from '../src/vypocet/meny'
-import { PRIBALENE, precti, prazdnyStav } from '../src/uloziste/uloziste'
+import { PRIBALENE, precti, prazdnyStav, trvale } from '../src/uloziste/uloziste'
 import { novaCesta, VYCHOZI_NASTAVENI } from '../src/vypocet/nova'
 import { VYCHOZI_SAZBY } from '../src/vypocet/sazby'
 
@@ -25,4 +25,16 @@ it('kurz na Nový rok 2026 je z 31. 12. 2025', () => {
 it('cizí nebo poškozený soubor odmítne', () => {
   for (const t of ['', '{', '[]', '{"cesty":1}', '{"cesty":[],"verze":99}']) expect(precti(t)).toBeNull()
   expect(precti('{"verze":1,"cesty":[{"id":"a","start":5,"vydaje":[null]}]}')!.cesty[0]).toMatchObject({ cislo: '', start: { cas: { d: '', t: '' } } })
+})
+
+it('trvalé úložiště: povoleno, odmítnuto, nepodporováno a chyba', async () => {
+  const s = (storage: unknown) => vi.stubGlobal('navigator', { storage })
+  const persist = vi.fn(async () => true)
+  s({ persisted: async () => true, persist }); expect(await trvale()).toBe(true)
+  expect(persist).not.toHaveBeenCalled()
+  s({ persisted: async () => false, persist }); expect(await trvale()).toBe(true)
+  s({ persisted: async () => false, persist: async () => false }); expect(await trvale()).toBe(false)
+  s(undefined); expect(await trvale()).toBe(null)
+  s({ persisted: async () => { throw new Error() }, persist }); expect(await trvale()).toBe(null)
+  vi.unstubAllGlobals()
 })

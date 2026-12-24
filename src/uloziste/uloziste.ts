@@ -97,6 +97,14 @@ export function nacti(): { stav: Stav; poskozeno: boolean } {
 export function uloz(s: Stav): boolean {
   try { localStorage.setItem(KLIC, JSON.stringify(s)); return true } catch { return false }
 }
+/** Požádá prohlížeč, aby data sám nemazal. Null znamená, že to neumí. */
+export async function trvale(): Promise<boolean | null> {
+  try {
+    const u = navigator.storage
+    if (!u?.persist) return null
+    return await u.persisted() || await u.persist()
+  } catch { return null }
+}
 export function sleduj(f: (s: Stav) => void) {
   const h = (e: StorageEvent) => { if (e.key === KLIC && e.newValue) { const s = precti(e.newValue); if (s) f(s) } }
   addEventListener('storage', h)

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { nacti, platneSazby, precti, sleduj, stahni, uloz, vsechnyListky, type Stav } from '../uloziste/uloziste'
+import { nacti, platneSazby, precti, sleduj, stahni, trvale, uloz, vsechnyListky, type Stav } from '../uloziste/uloziste'
 import { spocitej } from '../vypocet/cesta'
 import { kopieCesty, novaCesta } from '../vypocet/nova'
 import { platiDo, slouci } from '../vypocet/vyhlaska'
@@ -28,6 +28,10 @@ export function App() {
   useEffect(() => { if (zvenku.current) { zvenku.current = false; return } setUlozeno(uloz(stav)) }, [stav])
   useEffect(() => sleduj(s => { zvenku.current = true; setStav(s) }), [])
   useEffect(() => { scrollTo(0, 0) }, [kde])
+  // Žádá se až s první cestou, Firefox se totiž uživatele ptá.
+  const [chraneno, setChraneno] = useState<boolean | null>()
+  const jsouCesty = stav.cesty.length > 0
+  useEffect(() => { if (jsouCesty) trvale().then(setChraneno) }, [jsouCesty])
   const uprav = (f: (s: Stav) => void) => setStav(s => { const n = structuredClone(s); f(n); return n })
 
   const sazby = platneSazby(stav), listky = useMemo(() => vsechnyListky(stav), [stav.listky])
@@ -76,7 +80,7 @@ export function App() {
               <button type="button" class="odebrat" onClick={() => { if (confirm(`Smazat cestu ${x.cil.misto || 'bez cíle'}? Nejde to vrátit.`)) uprav(s => { s.cesty = s.cesty.filter(y => y.id !== x.id) }) }}>Smazat</button></li>
           })}</ul>}
         <section class="zaloha"><h2>Záloha</h2>
-          <p class={nezalohovano ? 'overit' : 'uvod'}>{nezalohovano ? 'Máte nezálohované změny. ' : ''}Data jsou jen v tomto prohlížeči. Vymazáním historie o ně můžete přijít.{stav.zaloha && ` Poslední záloha: ${datum(stav.zaloha.slice(0, 10))}.`}</p>
+          <p class={nezalohovano ? 'overit' : 'uvod'}>{nezalohovano ? 'Máte nezálohované změny. ' : ''}Data jsou jen v tomto prohlížeči. {chraneno && 'Prohlížeč je sám nesmaže, ale vymazáním'}{chraneno === false && 'Prohlížeč trvalé uložení zatím nepovolil, při nedostatku místa je může smazat. Také vymazáním'}{chraneno == null && 'Vymazáním'} dat prohlížeče o ně můžete přijít.{stav.zaloha && ` Poslední záloha: ${datum(stav.zaloha.slice(0, 10))}.`}</p>
           <div class="tlacitka"><button type="button" onClick={zalohuj}>Stáhnout zálohu</button>
             <label class="tlacitko">Obnovit ze zálohy<input type="file" accept=".json,application/json" onChange={e => { obnov(e.currentTarget.files?.[0]); e.currentTarget.value = '' }} /></label></div></section>
       </div>}
