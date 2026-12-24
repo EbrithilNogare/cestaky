@@ -80,7 +80,7 @@ export function Nastaveni({ stav, uprav, children }: { children?: ComponentChild
           <Odebrat co="období" akce={() => z(n => { n.firma.splice(i, 1) })} />
         </div>
       })}
-        {chyby.map(c => <p class="hlaska chyba" role="alert">{c}</p>)}
+        {chyby.map(c => <p class={c.includes('doplňte platnost') ? 'hlaska' : 'hlaska chyba'} role="alert">{c}</p>)}
         <button type="button" onClick={() => z(n => { n.firma.push(novaFirma()) })}>Přidat období</button></div>
     </Sekce>
     <Sekce nadpis="Nová vyhláška" popis={`Sazby v aplikaci platí do ${datum(platiDo(sazby))}. Nové se přidají jako další období. Staré zůstanou, takže starší cestovní příkazy se dál počítají původními sazbami.`}>

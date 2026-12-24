@@ -1,4 +1,4 @@
-import { NULA, Zlomek, naCislo, soucet } from './zlomek'
+import { NULA, Zlomek, naCislo, penize, soucet } from './zlomek'
 import { nahradaAuta, type Polozka } from './auto'
 import { zkontroluj, type Zprava } from './kontrola'
 import { denKurzu, duvodKurzu, najdiKurz, zachovana, ZACHOVANE, type Kurz, type Listky } from './meny'
@@ -58,7 +58,7 @@ export function spocitej(c: Cesta, n: Nastaveni, s: Sazby, listky: Listky): Vysl
       if (v.druh === 'ubytovani') {
         const l = limitUbytovani(v, minus, c, n, v.mena === menaLimitu(oblast(v, c)) ? kurz : nutny)
         if (!l.limit) { limitNeznamy = true; zpravy.push({ pole: `vydaj-${v.id}`, chyba: false, text: 'Limit ubytování nejde ověřit, chybí kurz ČNB.' }) }
-        else if (!l.neproplaceno.nula) zpravy.push({ pole: `vydaj-${v.id}`, chyba: false, limit: true, text: `Ubytování je o ${l.prekroceni.text().replace('.', ',')} ${v.mena} nad limitem. ${v.souhlas ? 'Doplňte, kdo vyšší cenu schválil, jinak se rozdíl neuzná.' : 'Bez souhlasu nadřízeného se rozdíl neuzná.'}` })
+        else if (!l.neproplaceno.nula) zpravy.push({ pole: `vydaj-${v.id}`, chyba: false, limit: true, uPole: true, text: `Ubytování je o ${penize(l.prekroceni, v.mena)} nad limitem. ${v.souhlas ? 'Doplňte, kdo vyšší cenu schválil, jinak se rozdíl neuzná.' : 'Bez souhlasu nadřízeného se rozdíl neuzná.'}` })
         polozky.push({ popis: v.popis || VYDAJE.ubytovani, detail: v.popis ? VYDAJE.ubytovani : '', castka: cela.minus(minus).minus(l.neproplaceno), mena: v.mena, skupina: 'ubytovani', limit: l })
         continue
       }

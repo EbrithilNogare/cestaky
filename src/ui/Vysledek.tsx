@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact'
 import type { Polozka } from '../vypocet/auto'
 import { OBLASTI } from '../vypocet/ubytovani'
 import { zachovana, type Kurz } from '../vypocet/meny'
@@ -10,7 +11,7 @@ import type { Cas, Cesta, Nastaveni } from '../vypocet/typy'
 import { chybi, datum, denTydne, hodiny, kdy, penize } from './prvky'
 
 type Nazev = (id: string) => string
-const PASMA_CR = ['5 až 12 h', 'nad 12 do 18 h', 'nad 18 h'], PODILY = ['1/3 sazby', '2/3 sazby', 'celá sazba']
+const PASMA_CR = ['5 až 12\u00a0h', 'nad 12 do 18\u00a0h', 'nad 18\u00a0h'], PODILY = ['1/3 sazby', '2/3 sazby', 'celá sazba']
 function procenta(c: Castka) { return `${c.kraceni.krat(zl(100)).text(2).replace(/\.?0+$/, '').replace('.', ',')} %` }
 
 const PODIL_TEXT = [' × 1/3', ' × 2/3', '']
@@ -73,6 +74,8 @@ export function duvody(d: VysledekDne, nazev: Nazev, v: V): Duvod[] {
   })
   return r
 }
+/** Období platnosti je na tisku, tady by se opakovalo u každého dne. */
+const bezObdobi = (s: string) => s.replace(/, \d+\.\s\d+\.\s\d{4} až .*$/, '')
 const Vypocet = ({ x }: { x: string[] }) => <>{x.filter(Boolean).map(y => <span class="vypocet">{y}</span>)}</>
 const NEZAOKROUHLENO = 'Mezivýsledky se zobrazují na dvě desetinná místa, počítá se ale s přesnými čísly. Konečná částka v korunách se zaokrouhluje na celé koruny nahoru, v cizí měně na dvě desetinná místa.'
 
@@ -114,7 +117,8 @@ function Kontrola({ v }: { v: V }) {
     </tbody></table></>
 }
 
-export function Vysledek({ v, nazev }: { v: V; nazev: Nazev }) {
+/** `children` jsou tlačítka: patří hned pod výsledek, ne až za dlouhý rozpis. */
+export function Vysledek({ v, nazev, children }: { v: V; nazev: Nazev; children?: ComponentChildren }) {
   const chyby = v.zpravy.filter(z => z.chyba)
   if (chyby.length) {
     const opravit = chyby.filter(z => !chybi(z)), doplnit = chyby.filter(chybi)
@@ -122,6 +126,7 @@ export function Vysledek({ v, nazev }: { v: V; nazev: Nazev }) {
     return <div class="vysledek"><h2>Vyúčtování</h2>
       {opravit.length > 0 && <div class="opravit"><h3>Je potřeba opravit</h3>{seznam(opravit)}</div>}
       {doplnit.length > 0 && <div class="doplnit"><h3>Zbývá doplnit</h3>{seznam(doplnit)}</div>}
+      {children}
     </div>
   }
   const pozor = v.zpravy.filter(z => !z.chyba && !z.limit), nadLimit = v.zpravy.filter(z => z.limit)
@@ -130,11 +135,12 @@ export function Vysledek({ v, nazev }: { v: V; nazev: Nazev }) {
     {nadLimit.length > 0 && <div class="nad" role="alert"><h3>Překročený limit ubytování</h3><ul>{nadLimit.map(x => <li><button type="button" class="odkaz" onClick={() => skoc(x.pole)}>{x.text}</button></li>)}</ul></div>}
     {pozor.length > 0 && <div class="overit"><h3>Zkontrolujte</h3><ul>{pozor.map(x => <li><button type="button" class="odkaz" onClick={() => skoc(x.pole)}>{x.text}</button></li>)}</ul></div>}
     {v.podleZakona && <p class="overit">Počítá se firemní sazbou cílového státu. Podle zákona by zahraniční stravné bylo {v.podleZakona.map(x => penize(x.castka, x.mena)).join(' + ') || 'nulové'}.</p>}
+    {children}
     <h3>Stravné po dnech</h3>
     <ol class="dny">{v.dny.map((d, i) => <>
       {i > 0 && d.den.datum.slice(0, 4) !== v.dny[i - 1].den.datum.slice(0, 4) && <li class="predel">Od 1. 1. {d.den.datum.slice(0, 4)} nové sazby</li>}
       <li><strong>{denTydne(d.den.datum)} {datum(d.den.datum)}</strong>
-        {duvody(d, nazev, v).map(x => <div class="duvod"><span>{x.text}<Vypocet x={x.vypocet} />{x.predpis && <small>{x.predpis}</small>}</span><b>{x.castka}</b></div>)}</li></>)}</ol>
+        {duvody(d, nazev, v).map(x => <div class="duvod"><span>{x.text}<Vypocet x={x.vypocet} />{x.predpis && <small>{bezObdobi(x.predpis)}</small>}</span><b>{x.castka}</b></div>)}</li></>)}</ol>
     <h3>Stravné celkem</h3><CelkemStravne v={v} />
     <h3>Souhrn všech náhrad</h3>
     <table class="souhrn"><tbody>

@@ -1,7 +1,7 @@
 import { createContext, type ComponentChildren } from 'preact'
 import { useContext, useEffect, useId, useState } from 'preact/hooks'
 import type { Zprava } from '../vypocet/kontrola'
-import type { Zlomek } from '../vypocet/zlomek'
+import { penize } from '../vypocet/zlomek'
 import type { Cas } from '../vypocet/typy'
 import { jdePrevest, naCesky, naMistni, posunUtc, type Pasmo } from '../vypocet/pasma'
 
@@ -9,11 +9,8 @@ export const Zpravy = createContext<Zprava[]>([])
 /** Nevyplněné údaje se vypisují souhrnně u výsledku, ne červeně u každého pole. */
 export const chybi = (z: Zprava) => z.chyba && /^(Doplňte|Vyberte|Přidejte)/.test(z.text)
 
+export { penize }
 const nbsp = '\u00a0'
-export function penize(z: Zlomek, mena: string, mist = 2) {
-  const [c, d] = z.text(mist).split('.')
-  return `${c.replace(/\B(?=(\d{3})+$)/g, nbsp)}${d ? ',' + d : ''}${nbsp}${mena === 'CZK' ? 'Kč' : mena}`.replace('-', '−')
-}
 export function hodiny(m: number) {
   const h = Math.floor(m / 60), x = m % 60
   return x ? `${h}${nbsp}h ${x}${nbsp}min` : `${h}${nbsp}h`
@@ -23,19 +20,22 @@ export const denTydne = (d: string) => ['ne', 'po', 'út', 'st', 'čt', 'pá', '
 export const kdy = (c: Cas) => c.d ? `${datum(c.d)} ${c.t}${c.auto ? ' (nepotvrzeno)' : ''}` : ''
 
 export function Hlasky({ pole }: { pole: string }) {
-  const z = useContext(Zpravy).filter(x => x.pole === pole && !chybi(x))
+  const z = useContext(Zpravy).filter(x => x.pole === pole && !chybi(x) && !x.uPole)
   return <>{z.map(x => <p class={x.chyba || x.limit ? 'hlaska chyba' : 'hlaska'} role={x.chyba || x.limit ? 'alert' : undefined}>{x.text}</p>)}</>
 }
-export function Pole({ popis, pole, napoveda, siroke, children }: { popis: string; pole?: string; napoveda?: string; siroke?: boolean; children: (id: string) => ComponentChildren }) {
+/** Poznámka k modrému údaji, který doplnila aplikace, s možností ho potvrdit. */
+export type Potvrzeni = { text: string; akce: () => void }
+const Souhlasi = ({ popis, text, akce }: Potvrzeni & { popis: string }) => <p class="predvyplneno">{text} <button type="button" class="odkaz" aria-label={`${popis}: souhlasí`} onClick={akce}>Souhlasí</button></p>
+export function Pole({ popis, pole, napoveda, siroke, potvrd, children }: { potvrd?: Potvrzeni; popis: string; pole?: string; napoveda?: string; siroke?: boolean; children: (id: string) => ComponentChildren }) {
   const id = useId()
   return <div class={siroke ? 'pole siroke' : 'pole'} id={pole && `pole-${pole}`}>
     <label for={id}>{popis}</label>
     {children(id)}
-    <div class="pod">{napoveda && <p class="napoveda">{napoveda}</p>}{pole && <Hlasky pole={pole} />}</div>
+    <div class="pod">{potvrd && <Souhlasi popis={popis} {...potvrd} />}{napoveda && <p class="napoveda">{napoveda}</p>}{pole && <Hlasky pole={pole} />}</div>
   </div>
 }
-export function Text({ doplneno, cervene, popis, hodnota, zmena, cislo, pole, placeholder, navrh, napoveda, siroke }: { doplneno?: boolean; cervene?: boolean; navrh?: boolean; popis: string; hodnota: string; zmena: (v: string) => void; cislo?: boolean; pole?: string; placeholder?: string; napoveda?: string; siroke?: boolean }) {
-  return <Pole popis={popis} pole={pole} napoveda={napoveda} siroke={siroke}>{id =>
+export function Text({ potvrd, doplneno, cervene, popis, hodnota, zmena, cislo, pole, placeholder, navrh, napoveda, siroke }: { potvrd?: Potvrzeni; doplneno?: boolean; cervene?: boolean; navrh?: boolean; popis: string; hodnota: string; zmena: (v: string) => void; cislo?: boolean; pole?: string; placeholder?: string; napoveda?: string; siroke?: boolean }) {
+  return <Pole popis={popis} pole={pole} napoveda={napoveda} siroke={siroke} potvrd={potvrd}>{id =>
     <input id={id} type="text" autocomplete="off" class={`${cislo ? 'cislo' : ''} ${navrh ? 'navrh' : ''} ${cervene ? 'nadlimit' : ''} ${doplneno ? 'doplneno' : ''}`} inputMode={cislo ? 'decimal' : undefined} value={hodnota} placeholder={placeholder} onInput={e => zmena(e.currentTarget.value)} />}</Pole>
 }
 export function Vyber({ popis, hodnota, zmena, moznosti, pole, napoveda }: { popis: string; hodnota: string; zmena: (v: string) => void; moznosti: [string, string][]; pole?: string; napoveda?: string }) {
@@ -51,9 +51,9 @@ export function upravCas(v: string): string {
   if (!m || +m[1] > 23 || +(m[2] ?? 0) > 59) return v.trim()
   return `${m[1].padStart(2, '0')}:${m[2] ?? '00'}`
 }
-type VstupCasu = { klic?: string; odhad?: boolean; popis: string; hodnota: Cas; zmena: (c: Cas) => void; pole?: string; pasmo?: Pasmo; zmenaPasma?: (x: Pick<Cas, 'cesky' | 'zona'>) => void }
+type VstupCasu = { klic?: string; odhad?: boolean; popis: string; hodnota: Cas; zmena: (c: Cas) => void; pole?: string; potvrd?: Potvrzeni; pasmo?: Pasmo; zmenaPasma?: (x: Pick<Cas, 'cesky' | 'zona'>) => void }
 /** Uživatel vidí a píše čas v pásmu daného místa. Ven jde vždy čas český. */
-export function DatumCas({ popis, hodnota, zmena, pole, klic, odhad, pasmo, zmenaPasma }: VstupCasu) {
+export function DatumCas({ popis, hodnota, zmena, pole, klic, odhad, potvrd, pasmo, zmenaPasma }: VstupCasu) {
   const id = useId()
   const zona = pasmo?.zona ?? '', uplny = jdePrevest(hodnota)
   const cas = zona ? naMistni(hodnota, zona) : hodnota
@@ -72,7 +72,7 @@ export function DatumCas({ popis, hodnota, zmena, pole, klic, odhad, pasmo, zmen
     <label for={id}>{popis}{pasmo?.mistni && ' '}{pasmo?.mistni && <span class="ktery">{zona ? `místní čas, ${posunUtc(hodnota, zona)}` : `český čas, ${posunUtc(hodnota)}`}</span>}</label>
     <div class="dvojice">
       <input id={id} class={cas.d ? barva : 'prazdne'} type="date" min="2020-01-01" max="2099-12-31" aria-label={`${popis}, datum`} value={cas.d} onInput={e => posli(e.currentTarget.value, upravCas(t))} />
-      <input type="text" inputMode="numeric" class={`cas ${barva}`} autocomplete="off" placeholder="8:30" aria-label={`${popis}, čas`} value={t}
+      <input type="text" inputMode="numeric" class={`cas ${barva}`} autocomplete="off" placeholder="hh:mm" aria-label={`${popis}, čas`} value={t}
         onInput={e => { const v = e.currentTarget.value; setT(v); if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) posli(cas.d, v) }}
         onBlur={() => { const v = upravCas(t); setT(v); if (v !== cas.t) posli(cas.d, v) }} />
     </div>
@@ -81,7 +81,8 @@ export function DatumCas({ popis, hodnota, zmena, pole, klic, odhad, pasmo, zmen
       <p>{druhy && <span class="prepocet">= {druhy.d !== cas.d && `${datum(druhy.d)} `}{druhy.t} {zona ? 'českého' : 'místního'} času ({posunUtc(hodnota, zona ? undefined : pasmo!.mistni)})</span>} <button type="button" class="odkaz" aria-label={`${popis}: ${zona ? 'zadat v českém čase' : 'zadat v místním čase'}`} onClick={() => zmenaPasma?.({ cesky: zona ? true : undefined })}>{zona ? 'Zadat česky' : 'Zadat místní'}</button></p></div>}
       {pasmo && !pasmo.mesta && <p class="napoveda">Časové pásmo tohoto státu neznáme, zadejte český čas.</p>}
       {spatne && <p class="hlaska chyba" role="alert">Čas zadejte od 0:00 do 23:59, například 8:30.</p>}
-      {hodnota.auto && hodnota.t && <p class="predvyplneno">Předvyplněno podle předchozího času. <button type="button" class="odkaz" aria-label={`${popis}: čas souhlasí`} onClick={() => posli(cas.d, cas.t)}>Souhlasí</button></p>}
+      {hodnota.auto && hodnota.t && <Souhlasi popis={popis} text="Předvyplněno podle předchozího času." akce={() => posli(cas.d, cas.t)} />}
+      {potvrd && <Souhlasi popis={popis} {...potvrd} />}
       {pole && <Hlasky pole={pole} />}</div>
   </div>
 }
@@ -99,4 +100,4 @@ export function Sekce({ nadpis, popis, children }: { nadpis: string; popis?: str
 }
 /** Tlačítko nebo text v řádku polí. Stojí na úrovni políček, ne popisků. */
 export const VRadku = ({ children }: { children: ComponentChildren }) => <div class="pole bezpopisku">{children}</div>
-export const Odebrat = ({ co, akce }: { co: string; akce: () => void }) => <VRadku><button type="button" class="odebrat" onClick={akce} aria-label={`Odebrat ${co}`}>Odebrat</button></VRadku>
+export const Odebrat = ({ co, akce }: { co: string; akce: () => void }) => <button type="button" class="zrusit" onClick={akce} aria-label={`Odebrat ${co}`} title={`Odebrat ${co}`}><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button>

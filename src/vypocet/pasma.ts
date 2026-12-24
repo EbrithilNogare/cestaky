@@ -1,4 +1,5 @@
 import { JEDNO, STEJNE, VICE } from '../data/pasma'
+import { bezDiakritiky } from './hledani'
 import { slug } from './sazby'
 import { CZ, type Cas, type Cesta } from './typy'
 import { minuty, naCas } from './useky'
@@ -53,16 +54,16 @@ export function mestaStatu(stat: string): Mesto[] | null {
   return m.length && !zname.length ? null : zname
 }
 
-type Misto = { klic: string; stat: string; cas: Cas; nastav: (x: Cas) => void }
+type Misto = { klic: string; stat: string; /** Město, podle kterého jde pásmo odhadnout. */ misto?: string; cas: Cas; nastav: (x: Cas) => void }
 /** Časy cesty v pořadí a stát, ve kterém je člověk čte na hodinách. Se `skryte` i časy právě nepoužité dopravy, na konci. */
 export function casy(c: Cesta, skryte = false): Misto[] {
   const cil = c.zahranicni ? c.cilStat : CZ
-  const bod = (k: 'start' | 'cil' | 'zpet' | 'konec', stat: string): Misto => ({ klic: k, stat, cas: c[k].cas, nastav: x => { c[k].cas = x } })
+  const bod = (k: 'start' | 'cil' | 'zpet' | 'konec', stat: string): Misto => ({ klic: k, stat, misto: k === 'zpet' ? c.zpet.misto || c.cil.misto : c[k].misto, cas: c[k].cas, nastav: x => { c[k].cas = x } })
   const useky = (S: 'Tam' | 'Zpet', letadlo: boolean, cil: string): Misto[] => {
     if (!letadlo) return c[`hranice${S}`].map((h, i, a) => ({ klic: h.id, stat: (S === 'Tam' ? i === 0 : i === a.length - 1) ? CZ : h.stat || cil, cas: h.cas, nastav: x => { h.cas = x } }))
     let odkud = S === 'Tam' ? CZ : cil
-    return c[`lety${S}`].flatMap(l => {
-      const kam = l.stat || cil, r: Misto[] = [{ klic: `${l.id}-odlet`, stat: odkud, cas: l.odlet, nastav: x => { l.odlet = x } }, { klic: `${l.id}-prilet`, stat: kam, cas: l.prilet, nastav: x => { l.prilet = x } }]
+    return c[`lety${S}`].flatMap((l, i, a) => {
+      const kam = l.stat || cil, r: Misto[] = [{ klic: `${l.id}-odlet`, stat: odkud, misto: S === 'Zpet' && i === 0 ? c.zpet.misto || c.cil.misto : undefined, cas: l.odlet, nastav: x => { l.odlet = x } }, { klic: `${l.id}-prilet`, stat: kam, misto: S === 'Tam' && i === a.length - 1 && kam === cil ? c.cil.misto : undefined, cas: l.prilet, nastav: x => { l.prilet = x } }]
       odkud = kam
       return r
     })
@@ -74,6 +75,11 @@ export function casy(c: Cesta, skryte = false): Misto[] {
     bod('zpet', cil), ...trasa('Zpet'), bod('konec', CZ), ...(skryte ? [...nepouzite('Tam'), ...nepouzite('Zpet')] : [])]
 }
 
+const podleMista = (mesta: Mesto[] | null, misto = '') => {
+  const m = bezDiakritiky(misto)
+  return m.length < 3 ? undefined : mesta?.find(x => x.nazev.split(',').some(n => ` ${m.replace(/[^a-z0-9]+/g, ' ')} `.includes(` ${bezDiakritiky(n).replace(/[^a-z0-9]+/g, ' ')} `)))?.zona
+}
+
 /** Pásmo jednoho času. `zona` je prázdná, když se čte v českém čase. */
 export type Pasmo = { stat: string; mesta: Mesto[] | null; mistni: string; zona: string }
 export function pasmaCesty(c: Cesta, skryte = false): Map<string, Pasmo> {
@@ -81,7 +87,7 @@ export function pasmaCesty(c: Cesta, skryte = false): Map<string, Pasmo> {
   for (const x of casy(c, skryte)) {
     const mesta = mestaStatu(x.stat)
     // Město platí i pro další časy ve stejném státě, dokud ho uživatel nezmění.
-    const mistni = mesta?.find(m => m.zona === x.cas.zona)?.zona ?? posledni.get(x.stat) ?? mesta?.[0]?.zona ?? ''
+    const mistni = mesta?.find(m => m.zona === x.cas.zona)?.zona ?? podleMista(mesta, x.misto) ?? posledni.get(x.stat) ?? mesta?.[0]?.zona ?? ''
     if (mistni) posledni.set(x.stat, mistni)
     r.set(x.klic, { stat: x.stat, mesta, mistni, zona: x.cas.cesky ? '' : mistni })
   }
@@ -91,8 +97,10 @@ export function pasmaCesty(c: Cesta, skryte = false): Map<string, Pasmo> {
 export function srovnejPasma(pred: Map<string, Pasmo>, c: Cesta): string[] {
   const po = pasmaCesty(c, true), zmenene: string[] = []
   for (const x of casy(c, true)) {
-    const a = pred.get(x.klic)?.zona, b = po.get(x.klic)!.zona
+    const drive = pred.get(x.klic), a = drive?.zona, b = po.get(x.klic)!.zona
     if (a === undefined || a === b || x.cas.auto || minuty(x.cas) === null) continue
+    // Pásmo jen odvozené z jiného pole vyplněný čas nemění, zůstane mu to dosavadní.
+    if (a && b && drive!.stat === po.get(x.klic)!.stat && !x.cas.zona) { x.nastav({ ...x.cas, zona: a }); continue }
     const cisla = a ? naMistni(x.cas, a) : x.cas
     x.nastav(b ? naCesky(cisla, b) : cisla)
     zmenene.push(x.klic)

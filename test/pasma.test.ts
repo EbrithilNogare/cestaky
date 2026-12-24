@@ -84,3 +84,11 @@ it('volby pásma přežijí uložení i odkaz a výpočet se jimi nemění', asy
   const o = await vytvorOdkaz(c, 'https://a.cz/'), x = (await prectiOdkaz(o.slice(o.indexOf('#'))))!
   expect(casy(x).map(y => y.cas)).toEqual(casy(c).map(y => y.cas))
 })
+it('město v poli Kam předvybere pásmo, ale vyplněný čas už nezmění', () => {
+  const c = letadlem(), z = (k: string) => pasmaCesty(c).get(k)!.zona
+  c.cil.misto = 'hotel u letiště, CHICAGO'; expect(['a-prilet', 'cil', 'zpet', 'b-odlet'].map(z)).toEqual(Array(4).fill('America/Chicago'))
+  c.cil.misto = 'Miamisburg'; expect(z('cil')).toBe(NY)
+  const pred = c.cil.cas; uprav(c, () => { c.cil.misto = 'San Francisco' })
+  expect(c.cil.cas).toEqual({ ...pred, zona: NY }); expect(z('cil')).toBe(NY)
+  c.zpet.cas = { d: '', t: '' }; expect(z('zpet')).toBe(LA)
+})

@@ -114,3 +114,9 @@ it('sešit má správné kontrolní součty a text nikdy není vzorec', () => {
   expect(t).toContain('=1+1 &lt;&amp;&quot;</t>'); expect(t).not.toContain('<f>')
   expect(t).toContain('<v>12.5</v>'); expect(t).toContain('<v>46279</v>')
 })
+it('částka nad limitem je napsaná česky a u pole se neopakuje', () => {
+  const c = cesta(); c.vydaje = [hotel({ castka: '6900', noci: '3' })]
+  const z = spocitej(c, N, VYCHOZI_SAZBY, PRIBALENE).zpravy
+  expect(z.find(x => x.limit)).toMatchObject({ uPole: true, text: expect.stringContaining('2\u00a0400,00\u00a0Kč') })
+  expect(z.find(x => x.text.startsWith('Počet nocí'))?.uPole).toBe(true)
+})

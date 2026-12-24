@@ -10,12 +10,12 @@ import { znamaMena } from './hledani'
 import { dalsiDen } from './sazby'
 
 const SOUSEDE = ['slovensko', 'nemecko', 'rakousko', 'polsko']
-export type Zprava = { pole: string; text: string; chyba: boolean; /** Překročený limit, zobrazí se červeně. */ limit?: boolean }
+export type Zprava = { pole: string; text: string; chyba: boolean; /** Překročený limit, zobrazí se červeně. */ limit?: boolean; /** Přímo u pole už to stojí jinak, tam se neopakuje. */ uPole?: boolean }
 
 export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
   const z: Zprava[] = []
   const chyba = (pole: string, text: string) => z.push({ pole, text, chyba: true })
-  const pozor = (pole: string, text: string) => z.push({ pole, text, chyba: false })
+  const pozor = (pole: string, text: string, uPole?: boolean) => z.push({ pole, text, chyba: false, ...(uPole && { uPole }) })
   const cas = (pole: string, x: Cas, nazev: string) => {
     const m = minuty(x)
     if (m === null) chyba(pole, `Doplňte datum a čas: ${nazev}.`)
@@ -46,7 +46,7 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
       h.forEach((x, i) => {
         poRade(`hranice-${x.id}`, casHranice(c, s, i, n), 'přechod hranice')
         if (!x.stat && i < h.length - 1) chyba(`hranice-${x.id}`, 'Vyberte stát, do kterého vjíždíte.')
-        if (x.odhad && casHranice(c, s, i, n).d) pozor(`hranice-${x.id}`, 'Čas na české hranici je jen odhad. Potvrďte ho, nebo opravte podle skutečnosti.')
+        if (x.odhad && casHranice(c, s, i, n).d) pozor(`hranice-${x.id}`, 'Čas na české hranici je jen odhad. Potvrďte ho, nebo opravte podle skutečnosti.', true)
       })
       // Na české hranici se vjíždí jen k sousedům. Jinak chybí průjezd, který rozhoduje o sazbě.
       const soused = s === 'tam' ? h[0]?.stat || (h.length === 1 ? c.cilStat : '') : h.at(-2)?.stat || (h.length === 1 ? c.cilStat : '')
@@ -82,7 +82,7 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
     const pole = `vydaj-${v.id}`
     const x = castka(pole, v.castka, 'částka')
     menaOk(pole, v.mena)
-    if (v.druh === 'ubytovani' && v.nociAuto && v.noci) pozor(pole, 'Počet nocí je spočítaný z délky cesty (modře). Opravte ho, nebo potvrďte.')
+    if (v.druh === 'ubytovani' && v.nociAuto && v.noci) pozor(pole, 'Počet nocí je spočítaný z délky cesty (modře). Opravte ho, nebo potvrďte.', true)
     if (v.druh === 'ubytovani') {
       if (!v.noci.trim()) chyba(pole, 'Doplňte počet nocí, určuje limit ubytování.')
       else if (!/^[1-9]\d{0,2}$/.test(v.noci.trim())) chyba(pole, 'Počet nocí musí být celé číslo od 1.')
@@ -106,7 +106,7 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
       else if (c.start.cas.d && c.konec.cas.d && (j.datum < c.start.cas.d || j.datum > c.konec.cas.d)) chyba(pole, 'Datum jízdy je mimo dobu cesty.')
       castka(pole, j.km || '0', 'počet kilometrů'); castka(pole, j.kmZahr || '0', 'počet kilometrů')
       if (!(Number((j.km || '0').replace(',', '.')) || Number((j.kmZahr || '0').replace(',', '.')))) chyba(pole, 'Doplňte počet kilometrů.')
-      else if (j.kmAuto) pozor(pole, 'Kilometry zpět jsou převzaté z cesty tam (modře). Opravte je, nebo potvrďte.')
+      else if (j.kmAuto) pozor(pole, 'Kilometry zpět jsou převzaté z cesty tam (modře). Opravte je, nebo potvrďte.', true)
     }
     for (const [pole, t] of [['auto-dokladyCR', a.dokladyCR], ['auto-dokladyZahr', a.dokladyZahr]])
       if (!cenyDokladu(t)) chyba(pole, 'Zadejte ceny za jednotku, více cen oddělte středníkem. Například 38,90; 39,50.')

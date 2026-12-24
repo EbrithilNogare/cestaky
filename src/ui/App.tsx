@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { nacti, platneSazby, precti, sleduj, stahni, stahniSoubor, trvale, uloz, vsechnyListky, type Stav } from '../uloziste/uloziste'
-import { spocitej } from '../vypocet/cesta'
+import { spocitej, type Vysledek as V } from '../vypocet/cesta'
 import { kopieCesty, novaCesta } from '../vypocet/nova'
 import { platiDo, slouci } from '../vypocet/vyhlaska'
 import { dalsiDen, seznamStatu } from '../vypocet/sazby'
@@ -26,6 +26,17 @@ const start = nacti()
 function sazbyZeZalohy(a: Stav, s: Stav) {
   if (!a.sazby || !s.sazby) return a.sazby ?? s.sazby
   try { return slouci(a.sazby, s.sazby) } catch { return a.sazby }
+}
+
+/** Spodní lišta na mobilu. U samotného výsledku by jen překážela. */
+function Lista({ v }: { v: V }) {
+  const [videt, setVidet] = useState(false), zbyva = v.zpravy.filter(z => z.chyba).length
+  useEffect(() => {
+    const o = new IntersectionObserver(([e]) => setVidet(e.isIntersecting), { rootMargin: '0px 0px -25% 0px' })
+    o.observe(document.getElementById('vysledek')!)
+    return () => o.disconnect()
+  }, [])
+  return <button type="button" class={videt ? 'lista skryta' : 'lista'} tabIndex={videt ? -1 : undefined} onClick={() => document.getElementById('vysledek')?.scrollIntoView()}>{zbyva ? <span>Zbývá doplnit nebo opravit: {zbyva}</span> : <><span>Výsledek</span><strong>{vyplataText(v)}</strong></>}</button>
 }
 
 export function App() {
@@ -113,7 +124,7 @@ export function App() {
       </Nastaveni>}
       {kde.co === 'seznam' && <div class="seznam">
         <div class="nadpis"><h1>Moje cesty</h1><button type="button" class="primarni" onClick={() => pridej(novaCesta(stav.nastaveni))}>Nová cesta</button></div>
-        {stav.cesty.length === 0 ? <p class="prazdno">Zatím tu nic není. Založte první cestu.</p> : <>
+        {stav.cesty.length === 0 ? <div class="prazdno sekce"><h2>Zatím tu nic není</h2><p>Založte první cestu. Hotové vyúčtování pak vytisknete, nebo ho pošlete účetní jako odkaz.</p></div> : <>
           <div class="hledani"><Text popis="Hledat" placeholder="jméno, číslo příkazu, cíl" hodnota={hledat} zmena={setHledat} />
             <Vyber popis="Stav" hodnota={filtr || 'vse'} zmena={v => setFiltr(v === 'vse' ? '' : v as StavCesty)} moznosti={[['vse', `Všechny (${nalezene.length})`], ...Object.entries(STAVY).map(([k, t]) => [k, `${t} (${nalezene.filter(x => x.stav === k).length})`] as [string, string])]} />
             <VRadku><button type="button" disabled={!zobrazene.length} onClick={exportuj}>Export do Excelu ({zobrazene.length})</button></VRadku></div>
@@ -131,11 +142,11 @@ export function App() {
         <div><h1>{c.cil.misto ? `Cesta: ${c.cil.misto}` : 'Nová cesta'}</h1>{c.cislo && <p class="uvod">Cestovní příkaz č. {c.cislo}</p>}
           <Formular key={c.id} c={c} v={v} n={stav.nastaveni} staty={staty} listky={listky} sazby={sazby} vlozListky={l => uprav(s => { Object.assign(s.listky, l) })}
             uprav={f => uprav(s => { const x = s.cesty.find(y => y.id === c.id); if (x) { const pred = pasmaCesty(x, true); f(x); for (const k of srovnejPasma(pred, x)) navaz(x, k, s.nastaveni); dopocitej(x, s.nastaveni); x.upraveno = new Date().toISOString() } })} /></div>
-        <aside id="vysledek"><Porovnani c={c} v={v} /><Vysledek v={v} nazev={nazev} />
+        <aside id="vysledek"><Porovnani c={c} v={v} /><Vysledek v={v} nazev={nazev}>
           <Vyber popis="Stav cesty" hodnota={c.stav} zmena={x => nastavStav(c.id, x)} moznosti={Object.entries(STAVY)} />
           <button type="button" class="primarni" disabled={v.zpravy.some(z => z.chyba)} onClick={() => print()}>Vytisknout nebo uložit PDF</button>
-          <Odkaz c={c} v={v} /></aside>
-        <button type="button" class="lista" onClick={() => document.getElementById('vysledek')?.scrollIntoView()}>{v.zpravy.some(z => z.chyba) ? <span>Zbývá doplnit nebo opravit: {v.zpravy.filter(z => z.chyba).length}</span> : <><span>Výsledek</span><strong>{vyplataText(v)}</strong></>}</button>
+          <Odkaz c={c} v={v} /></Vysledek></aside>
+        <Lista v={v} />
       </div><Tisk c={c} v={v} n={stav.nastaveni} nazev={nazev} /></Zpravy.Provider>}
       {kde.co === 'cesta' && !c && <p class="prazdno">Tahle cesta už neexistuje.</p>}
     </main>

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks'
-import { slug, type Sazby } from '../vypocet/sazby'
+import { jineNazvy, najdi } from '../vypocet/hledani'
+import type { Sazby } from '../vypocet/sazby'
 import { PROCENTA_KAPESNEHO } from '../vypocet/typy'
 import { platneKapesne } from '../vypocet/stravne'
 import { Zlomek, procent, zl } from '../vypocet/zlomek'
@@ -8,14 +9,13 @@ import { Prepinac, Text, Vyber, datum } from './prvky'
 const DOBY: Record<string, Zlomek> = { '3': Zlomek.z(1n), '2': Zlomek.z(2n, 3n), '1': Zlomek.z(1n, 3n) }
 
 export function PrehledKapesneho({ sazby }: { sazby: Sazby }) {
-  const [od, setOd] = useState(sazby.zahranicni_stravne.at(-1)!.od)
+  const [od, setOd] = useState(() => { const d = new Date().toISOString().slice(0, 10); return (sazby.zahranicni_stravne.find(x => x.od <= d && d <= x.do) ?? sazby.zahranicni_stravne.at(-1)!).od })
   const [doba, setDoba] = useState('3')
   const [hledat, setHledat] = useState('')
   const o = sazby.zahranicni_stravne.find(x => x.od === od) ?? sazby.zahranicni_stravne.at(-1)!
   const [vlastni, setVlastni] = useState('')
   const ok = platneKapesne(vlastni)
-  const h = slug(hledat)
-  const staty = o.sazby.filter(s => [s.nazev, ...(s.zahrnuje ?? [])].some(x => slug(x).includes(h)))
+  const staty = najdi(o.sazby.map(s => ({ ...s, jinak: [jineNazvy(s.id), ...(s.zahrnuje ?? [])].join(' ') })), hledat)
   const c = (z: Zlomek) => z.text().replace('.', ',')
   return <div class="nastaveni"><h1>Kapesné podle států</h1>
     <section class="sekce">

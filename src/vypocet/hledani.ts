@@ -8,7 +8,7 @@ export function najdi<T extends Moznost>(moznosti: T[], dotaz: string): T[] {
   const slovo = (t: string) => t.split(/[^a-z0-9]+/).some((_, i, a) => a.slice(i).join(' ').startsWith(q.replace(/[^a-z0-9]+/g, ' ')))
   const poradi = (m: T) => {
     const n = bezDiakritiky(m.nazev), j = bezDiakritiky(m.jinak ?? '')
-    return n === q ? 0 : n.startsWith(q) ? 1 : j.split(' ').includes(q) ? 2 : slovo(n) ? 3 : slovo(j) ? 4 : n.includes(q) ? 5 : 9
+    return n === q ? 0 : n.startsWith(q) ? 1 : j.split(' ').includes(q) ? 2 : slovo(n) ? 3 : slovo(j) ? 4 : n.includes(q) || j.includes(q) ? 5 : 9
   }
   return moznosti.map(m => ({ m, p: poradi(m) })).filter(x => x.p < 9).sort((a, b) => a.p - b.p).map(x => x.m)
 }
@@ -38,8 +38,9 @@ const JINAK: Record<string, string> = {
   'spojene-staty-americke': 'usa us amerika', 'velka-britanie': 'uk gb anglie skotsko wales', nizozemsko: 'holandsko', 'spojene-arabske-emiraty': 'sae uae dubaj abu dhabi',
   'korejska-republika': 'jizni korea', 'korejska-lidove-demokraticka-republika': 'severni korea',
 }
+export const jineNazvy = (id: string) => Object.hasOwn(JINAK, id) ? JINAK[id] : ''
 const CASTE = ['slovensko', 'nemecko', 'rakousko', 'polsko', 'italie', 'madarsko', 'francie']
 export function moznostiStatu(staty: { id: string; nazev: string }[]): Moznost[] {
   const caste = CASTE.map(c => staty.find(s => s.id === c)).filter(s => !!s)
-  return [...caste, ...staty.filter(s => !CASTE.includes(s.id))].map(s => ({ id: s.id, nazev: s.nazev, jinak: JINAK[s.id] }))
+  return [...caste, ...staty.filter(s => !CASTE.includes(s.id))].map(s => ({ id: s.id, nazev: s.nazev, jinak: jineNazvy(s.id) }))
 }

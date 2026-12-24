@@ -48,3 +48,10 @@ export function naCislo(v: string): Zlomek | null {
   const c = BigInt(m[2] + d)
   return Zlomek.z(m[1] ? -c : c, 10n ** BigInt(d.length))
 }
+
+const nbsp = '\u00a0'
+/** Částka česky, například „2 400,00 Kč“. */
+export function penize(z: Zlomek, mena: string, mist = 2) {
+  const [c, d] = z.text(mist).split('.')
+  return `${c.replace(/\B(?=(\d{3})+$)/g, nbsp)}${d ? ',' + d : ''}${nbsp}${mena === 'CZK' ? 'Kč' : mena}`.replace('-', '−')
+}
