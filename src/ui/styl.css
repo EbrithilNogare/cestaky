@@ -45,6 +45,7 @@ table { width: 100%; border-collapse: collapse } th, td { text-align: left; padd
 .doplneno, .predvyplneno, .doplnit { color: var(--doplneno) } .predvyplneno { font-size: .85rem }
 ::placeholder { color: var(--prazdne); opacity: 1 } .navrh::placeholder { color: var(--doplneno) } .prazdne:not(:focus) { color: var(--prazdne) } .prazdne option, .prazdne optgroup, .doplneno option, .doplneno optgroup { color: var(--text) }
 .tisk, .lista { display: none }
+@media (min-width: 961px) { main { width: 90%; max-width: none; padding-inline: 0 } .hlavicka { padding-inline: 5% } }
 @media (max-width: 960px) { .pracovni { grid-template-columns: minmax(0, 1fr) } aside { position: static; max-height: none } .lista { display: flex; justify-content: space-between; gap: 1rem; position: fixed; inset: auto 0 0; z-index: 1; border-radius: 0; border: 0; min-height: 3.25rem; padding: .5rem 1rem; background: var(--text); color: #fff } .lista:hover { background: #08465d } main:has(.pracovni) { padding-bottom: 5rem } }
 @media (max-width: 560px) { .jidla { font-size: .88rem } .jidla th, .jidla td { padding-right: .25rem } .jidla td select { min-width: 0; width: 6.2rem; padding: .3rem; font-size: .85rem } main { padding: 1rem .6rem 3rem } .sekce, aside { padding: 1rem .8rem } .seznam li { flex-wrap: wrap } .otevrit { flex-basis: 100% } .hlavicka { flex-wrap: wrap } }
 @media print {

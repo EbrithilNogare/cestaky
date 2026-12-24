@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import type { Vysledek } from '../vypocet/cesta'
 import { VYDAJE } from '../vypocet/cesta'
 import { ctiVlozeny, najdiKurz, type Listky } from '../vypocet/meny'
-import { bezCasu, novaHranice, noveId, novyLet } from '../vypocet/nova'
+import { VYCHOZI_UCEL, bezCasu, novaHranice, noveId, novyLet } from '../vypocet/nova'
 import { navaz } from '../vypocet/navaznost'
 import { casHranice, dny } from '../vypocet/useky'
 import type { Sazby } from '../vypocet/sazby'
@@ -234,7 +234,7 @@ export function Formular(p: P) {
       <div class="mrizka">
         <Text popis="Číslo cestovního příkazu" hodnota={c.cislo} zmena={v => uprav(c => { c.cislo = v })} />
         <Text popis="Jméno zaměstnance" hodnota={c.jmeno} zmena={v => uprav(c => { c.jmeno = v })} />
-        <Text popis="Účel cesty" hodnota={c.ucel} zmena={v => uprav(c => { c.ucel = v })} />
+        <Text popis="Účel cesty" doplneno={c.ucel === VYCHOZI_UCEL} hodnota={c.ucel} zmena={v => uprav(c => { c.ucel = v })} />
         {zahr && <Stat popis="Cílový stát" pole="cilStat" staty={staty} prazdny="vyberte stát" hodnota={c.cilStat} zmena={v => uprav(c => { c.cilStat = v })} />}
       </div>
     </Sekce>

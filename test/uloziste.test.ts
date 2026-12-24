@@ -38,3 +38,10 @@ it('trvalé úložiště: povoleno, odmítnuto, nepodporováno a chyba', async (
   s({ persisted: async () => { throw new Error() }, persist }); expect(await trvale()).toBe(null)
   vi.unstubAllGlobals()
 })
+
+it('nová cesta má účel pracovní, smazaný účel zůstane po načtení prázdný', () => {
+  const s = prazdnyStav(), c = novaCesta(VYCHOZI_NASTAVENI)
+  expect(c.ucel).toBe('pracovní')
+  c.ucel = ''; s.cesty = [c]
+  expect(precti(JSON.stringify(s))!.cesty[0].ucel).toBe('')
+})

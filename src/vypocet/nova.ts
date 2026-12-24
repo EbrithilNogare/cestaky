@@ -1,4 +1,5 @@
 import { CZ, type Cas, type Cesta, type Hranice, type Let, type Nastaveni } from './typy'
+export const VYCHOZI_UCEL = 'pracovní'
 export const noveId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 export const bezCasu = (): Cas => ({ d: '', t: '' })
 export const novaHranice = (stat = '', odhad = false): Hranice => ({ id: noveId(), stat, cas: bezCasu(), odhad })
@@ -14,7 +15,7 @@ export function kopieCesty(c: Cesta): Cesta {
 }
 export function novaCesta(n: Nastaveni): Cesta {
   return {
-    id: noveId(), cislo: '', jmeno: n.jmeno, ucel: '', zahranicni: false, dopravaTam: 'auto', dopravaZpet: 'auto',
+    id: noveId(), cislo: '', jmeno: n.jmeno, ucel: VYCHOZI_UCEL, zahranicni: false, dopravaTam: 'auto', dopravaZpet: 'auto',
     start: { misto: '', cas: bezCasu() }, cil: { misto: '', cas: bezCasu() }, cilStat: '', zpet: { misto: '', cas: bezCasu() }, konec: { misto: '', cas: bezCasu() },
     hraniceTam: [novaHranice('', true)], hraniceZpet: [novaHranice(CZ, true)], letyTam: [novyLet()], letyZpet: [novyLet(CZ)],
     preruseni: [], jidla: {}, statDne: {}, vydaje: [],

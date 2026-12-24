@@ -34,9 +34,9 @@ export function Pole({ popis, pole, napoveda, siroke, children }: { popis: strin
     {pole && <Hlasky pole={pole} />}
   </div>
 }
-export function Text({ cervene, popis, hodnota, zmena, cislo, pole, placeholder, navrh, napoveda, siroke }: { cervene?: boolean; navrh?: boolean; popis: string; hodnota: string; zmena: (v: string) => void; cislo?: boolean; pole?: string; placeholder?: string; napoveda?: string; siroke?: boolean }) {
+export function Text({ doplneno, cervene, popis, hodnota, zmena, cislo, pole, placeholder, navrh, napoveda, siroke }: { doplneno?: boolean; cervene?: boolean; navrh?: boolean; popis: string; hodnota: string; zmena: (v: string) => void; cislo?: boolean; pole?: string; placeholder?: string; napoveda?: string; siroke?: boolean }) {
   return <Pole popis={popis} pole={pole} napoveda={napoveda} siroke={siroke}>{id =>
-    <input id={id} type="text" autocomplete="off" class={`${cislo ? 'cislo' : ''} ${navrh ? 'navrh' : ''} ${cervene ? 'nadlimit' : ''}`} inputMode={cislo ? 'decimal' : undefined} value={hodnota} placeholder={placeholder} onInput={e => zmena(e.currentTarget.value)} />}</Pole>
+    <input id={id} type="text" autocomplete="off" class={`${cislo ? 'cislo' : ''} ${navrh ? 'navrh' : ''} ${cervene ? 'nadlimit' : ''} ${doplneno ? 'doplneno' : ''}`} inputMode={cislo ? 'decimal' : undefined} value={hodnota} placeholder={placeholder} onInput={e => zmena(e.currentTarget.value)} />}</Pole>
 }
 export function Vyber({ popis, hodnota, zmena, moznosti, pole, napoveda }: { popis: string; hodnota: string; zmena: (v: string) => void; moznosti: [string, string][]; pole?: string; napoveda?: string }) {
   return <Pole popis={popis} pole={pole} napoveda={napoveda}>{id =>
