@@ -1,0 +1,14 @@
+# Cesťáky
+
+**Online: https://ebrithilnogare.github.io/cestaky/**
+
+Výpočet cestovních náhrad pro roky 2026 a 2027. Aplikace je jediný soubor `cestaky.html`: otevřete ho v prohlížeči, nic se neinstaluje a data zůstávají ve vašem počítači.
+
+- **Soukromí.** Zadané cesty se nikam neodesílají, ani z online verze. Online verze a stažený soubor mají každý vlastní úložiště, data mezi nimi přenesete zálohou.
+- **Zálohujte.** Data jsou vázaná na prohlížeč a umístění souboru. Před přesunutím souboru nebo změnou prohlížeče stáhněte zálohu v části Moje cesty.
+- **Nové sazby:** v Nastavení, část Nová vyhláška, vložte zkopírovaný text vyhlášky. Přidají se jako další období, stará zůstanou.
+- **Pravidla, zdroje a nejasnosti** popisuje [PLAN.md](PLAN.md).
+
+## Vývoj
+
+`npm install`, potom `npm test` a `npm run build` (vytvoří `cestaky.html`). Sazby jsou v `podklady/sazby.json`, kurzy ČNB za rok 2026 v `src/data/kurzy2026.txt`. Soubor kurzů končí 23. 12. 2026, po Novém roce ho stáhněte z ČNB znovu a aplikaci sestavte.

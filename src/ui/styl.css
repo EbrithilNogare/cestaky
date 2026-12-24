@@ -1,0 +1,53 @@
+:root { color-scheme: light; --pozadi: #eef2f4; --list: #fff; --text: #17242c; --tlum: #51636e; --cara: #c9d4da; --pole: #82949f; --hl: #0b5c7a; --hl2: #e2eff4; --chyba: #a8201a; --chyba2: #fdeceb; --doplneno: #0b57d0; --prazdne: #a9b6be; --pozor: #6b4a00; --pozor2: #fff3d1; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--pozadi) }
+* { box-sizing: border-box } body { margin: 0 } h1, h2, h3, p, ul, ol { margin: 0 } h1 { font-size: 1.75rem; line-height: 1.2 } h2 { font-size: 1.25rem } h3 { font-size: 1rem }
+small, .drobne, .napoveda { display: block; font-size: .85rem; font-weight: 400; color: var(--tlum) }
+button, input, select, textarea { font: inherit; color: inherit }
+input:not([type=checkbox], [type=radio], [type=file]), select, textarea { width: 100%; min-width: 0; min-height: 2.75rem; padding: .45rem .65rem; border: 1px solid var(--pole); border-radius: 6px; background: #fff }
+input[type=checkbox], input[type=radio] { width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--hl); flex: none }
+:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px }
+button, .tlacitko { min-height: 2.75rem; padding: .45rem .95rem; border: 1px solid var(--hl); border-radius: 6px; background: #fff; color: var(--hl); cursor: pointer; display: inline-flex; align-items: center; justify-content: center }
+button:hover, .tlacitko:hover { background: var(--hl2) } button:disabled { opacity: .5; cursor: not-allowed }
+.tlacitko:focus-within { outline: 3px solid var(--hl); outline-offset: 2px } .tlacitko input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.primarni { background: var(--hl); color: #fff; font-weight: 600 } .primarni:hover:not(:disabled) { background: #08465d }
+.odebrat { border-color: transparent; color: var(--chyba) } .odebrat:hover { background: var(--chyba2) }
+.odkaz { display: inline; min-height: 0; padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; text-underline-offset: 3px; color: inherit }
+a { color: var(--hl) }
+.hlavicka { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .6rem max(1rem, calc((100vw - 1280px) / 2)); background: var(--hl); color: #fff }
+.hlavicka button { border-color: transparent; background: none; color: #fff } .hlavicka button:hover, .hlavicka [aria-current] { background: #08465d } .hlavicka :focus-visible { outline-color: #fff } .znacka { font-size: 1.25rem; font-weight: 700 }
+.hlavicka nav { display: flex }
+main { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1rem 4rem }
+.pruh { padding: .6rem 1rem; background: var(--pozor2); color: var(--pozor); text-align: center } .pruh.chyba { background: var(--chyba2); color: var(--chyba) }
+.pracovni { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 1.5rem; align-items: start }
+aside { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; background: var(--list); border-radius: 10px; padding: 1.25rem; display: grid; gap: 1rem }
+.sekce { background: var(--list); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; display: grid; gap: 1rem } .sekce > * { min-width: 0 }
+.uvod { color: var(--tlum); max-width: 65ch }
+.mrizka, .radek { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: .9rem 1rem; align-items: start }
+.radky { display: grid; gap: 1rem; justify-items: start } .radek { width: 100%; padding-left: 1rem; border-left: 3px solid var(--cara) } .radek > .hlaska { grid-column: 1 / -1 } .radek > button { justify-self: start; align-self: end }
+.pevne { align-self: end; min-height: 2.75rem; display: flex; flex-direction: column; justify-content: center; font-weight: 600 }
+.pole { display: grid; gap: .25rem; min-width: 0 } .pole label { font-weight: 600; font-size: .95rem } .dvojice { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: .4rem } .cislo, .cas { font-variant-numeric: tabular-nums }
+.tlacitka { display: flex; flex-wrap: wrap; gap: .6rem }
+.zaskrtni label, .prepinac label { display: flex; align-items: center; gap: .6rem } .zaskrtni .napoveda { margin-left: 1.9rem; max-width: 60ch } .zaskrtni label { min-height: 2.75rem }
+.prepinac { border: 0; margin: 0; padding: 0; min-width: 0 } .prepinac legend { font-weight: 600; font-size: .95rem; padding: 0; margin-bottom: .25rem } .prepinac div { display: flex; flex-wrap: wrap; gap: .5rem } .prepinac label { min-height: 2.75rem; padding: .3rem .9rem; border: 1px solid var(--pole); border-radius: 6px; cursor: pointer } .prepinac .zvoleno { border-color: var(--hl); background: var(--hl2) }
+.hlaska { font-size: .92rem; color: var(--pozor); background: var(--pozor2); padding: .35rem .6rem; border-radius: 5px } .hlaska.chyba { color: var(--chyba); background: var(--chyba2) } .nutne { color: var(--chyba) }
+table { width: 100%; border-collapse: collapse } th, td { text-align: left; padding: .5rem .6rem .5rem 0; border-top: 1px solid var(--cara); vertical-align: top; font-weight: 400 } thead th { font-weight: 600; border-top: 0 } td.p, th.p { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap } .tabulka { overflow-x: auto }
+.jidla td, .jidla thead th:not(:first-child) { text-align: center } .jidla td select { margin-top: .3rem; min-width: 7.5rem } .jidlo { display: flex; justify-content: center; align-items: center; min-height: 2.5rem; cursor: pointer }
+.vysledek { display: grid; gap: .9rem } .hlavni { display: grid; padding-bottom: .9rem; border-bottom: 2px solid var(--text) } .hlavni p { display: grid } .hlavni { gap: .5rem } .hlavni strong { font-size: 2.1rem; line-height: 1.15; font-variant-numeric: tabular-nums }
+.vysledek ul { list-style: none; padding: 0 } .vysledek ul li { margin: .45rem 0; line-height: 1.35 } .opravit { color: var(--chyba) } .overit { color: var(--pozor); background: var(--pozor2); border-radius: 6px; padding: .6rem .8rem; font-size: .95rem }
+.dny { list-style: none; padding: 0 } .vysledek .dny li { margin: 0; padding: .55rem 0; border-top: 1px solid var(--cara) } .vysledek .dny .predel { background: var(--hl2); color: var(--hl); font-weight: 600; padding: .4rem .6rem } .duvod { display: flex; justify-content: space-between; gap: .8rem } .duvod b, .souhrn td { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right } .duvod span { font-size: .95rem }
+.souhrn .soucet th, .souhrn .soucet td { font-weight: 600; border-top-color: var(--text) }
+.seznam, .nastaveni { max-width: 60rem; margin: 0 auto } .nadpis { display: flex; justify-content: space-between; align-items: center; gap: 1rem } .seznam ul { list-style: none; padding: 0; margin: 1rem 0; background: var(--list); border-radius: 10px } .seznam li { display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-top: 1px solid var(--cara) } .seznam li:first-child { border-top: 0 } .otevrit { flex: 1; min-width: 0; border: 0; color: inherit; display: grid; justify-items: start; text-align: left; padding: .4rem .5rem } .otevrit span { color: var(--tlum); font-size: .92rem } .seznam li b { white-space: nowrap; font-variant-numeric: tabular-nums }
+.prazdno { padding: 3rem 1rem; text-align: center; color: var(--tlum) } .zaloha { margin-top: 2rem; display: grid; gap: .7rem } .vlozit { display: grid; gap: .5rem } summary { cursor: pointer; min-height: 2.75rem; color: var(--hl) } details[open] > * + * { margin-top: .5rem }
+.vyhlaska { display: grid; gap: 1rem } .zmeny { columns: 15rem; padding-left: 1.2rem } .dole { align-self: end }
+.procento { display: grid; gap: .5rem; min-width: 0 } .prehled .vlastni { background: var(--hl2); padding-right: .6rem } .prehled .vlastni label { display: flex; align-items: center; justify-content: flex-end; gap: .3rem } .prehled .vlastni input { width: 4.2rem; min-height: 2.2rem; padding: .2rem .4rem; text-align: right }
+.prehled td, .prehled thead th:not(:first-child) { padding-left: .6rem } .prehled tbody tr:hover { background: var(--hl2) }
+.nadlimit, input.nadlimit { color: var(--chyba); font-weight: 700 } input.nadlimit:not([type=checkbox]) { border: 2px solid var(--chyba); background: var(--chyba2) } .souhlas { grid-column: 1 / -1; display: grid; gap: .4rem; justify-items: start } .nad { color: var(--chyba); background: var(--chyba2); border-radius: 6px; padding: .6rem .8rem; font-size: .95rem }
+.vypocet { display: block; font-size: .9rem; font-variant-numeric: tabular-nums } .kurz { font-weight: 600; font-size: .95rem }
+.doplneno, .predvyplneno, .doplnit { color: var(--doplneno) } .predvyplneno { font-size: .85rem }
+::placeholder { color: var(--prazdne); opacity: 1 } .navrh::placeholder { color: var(--doplneno) } .prazdne:not(:focus) { color: var(--prazdne) } .prazdne option, .prazdne optgroup, .doplneno option, .doplneno optgroup { color: var(--text) }
+.tisk, .lista { display: none }
+@media (max-width: 960px) { .pracovni { grid-template-columns: minmax(0, 1fr) } aside { position: static; max-height: none } .lista { display: flex; justify-content: space-between; gap: 1rem; position: fixed; inset: auto 0 0; z-index: 1; border-radius: 0; border: 0; min-height: 3.25rem; padding: .5rem 1rem; background: var(--text); color: #fff } .lista:hover { background: #08465d } main:has(.pracovni) { padding-bottom: 5rem } }
+@media (max-width: 560px) { .jidla { font-size: .88rem } .jidla th, .jidla td { padding-right: .25rem } .jidla td select { min-width: 0; width: 6.2rem; padding: .3rem; font-size: .85rem } main { padding: 1rem .6rem 3rem } .sekce, aside { padding: 1rem .8rem } .seznam li { flex-wrap: wrap } .otevrit { flex-basis: 100% } .hlavicka { flex-wrap: wrap } }
+@media print {
+  @page { size: A4; margin: 14mm } :root { font-size: 10.5pt; background: #fff } .hlavicka, .pruh, .pracovni, .seznam, .nastaveni { display: none } main { padding: 0; max-width: none }
+  .tisk { display: block } .tisk h1 { font-size: 17pt; margin-bottom: 8pt } .tisk .vypocet { display: inline } .tisk .nadlimit { display: block; print-color-adjust: exact } .tisk .nadlimit::before, .tisk .nadlimit + .vypocet::before { content: '' !important } .tisk .vypocet + .vypocet::before { content: '; ' } .tisk th, .tisk td { line-height: 1.3 } .cislo-prikazu { font-size: 12pt; margin-bottom: 8pt } .tisk h2 { font-size: 12pt; margin: 12pt 0 3pt; break-after: avoid } .tisk th, .tisk td { padding: 2pt 6pt 2pt 0 } .tisk tr { break-inside: avoid } .tisk .k th, .tisk .k td { font-size: 13pt; font-weight: 700; border-top: 1.5pt solid #000 } .podpisy { display: grid; grid-template-columns: 1fr 1fr; gap: 20mm; margin-top: 22mm; break-inside: avoid } .podpisy p { border-top: 1px solid #000; padding-top: 3pt }
+}

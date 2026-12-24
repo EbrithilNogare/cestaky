@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+# zálohy cest obsahují osobní údaje
+podklady/obnova-*.json
+cestaky-zaloha-*.json

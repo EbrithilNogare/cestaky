@@ -1,0 +1,2372 @@
+{
+ "poznamka": "Sazba se vybírá podle dne cesty, ne podle data vyúčtování. Meze od a do jsou včetně. Konec 2027-12-31 je předpoklad, během roku může přijít mimořádná změna.",
+ "tuzemske_stravne_kc": [
+  {
+   "od": "2026-01-01",
+   "do": "2026-12-31",
+   "predpis": "573/2025 Sb.",
+   "minimum": {
+    "5az12": 155,
+    "nad12az18": 236,
+    "nad18": 370
+   },
+   "maximum_verejna_sfera": {
+    "5az12": 185,
+    "nad12az18": 284,
+    "nad18": 442
+   }
+  },
+  {
+   "od": "2027-01-01",
+   "do": "2027-12-31",
+   "predpis": "301/2026 Sb.",
+   "minimum": {
+    "5az12": 162,
+    "nad12az18": 245,
+    "nad18": 385
+   },
+   "maximum_verejna_sfera": {
+    "5az12": 192,
+    "nad12az18": 296,
+    "nad18": 460
+   }
+  }
+ ],
+ "nahrada_km_kc": [
+  {
+   "od": "2026-01-01",
+   "do": "2026-12-31",
+   "predpis": "573/2025 Sb.",
+   "osobni": "5.90",
+   "jednostopa_a_trikolky": "1.60"
+  },
+  {
+   "od": "2027-01-01",
+   "do": "2027-12-31",
+   "predpis": "301/2026 Sb.",
+   "osobni": "6.00",
+   "jednostopa_a_trikolky": "1.60"
+  }
+ ],
+ "phm_kc": [
+  {
+   "od": "2026-01-01",
+   "do": "2026-05-31",
+   "predpis": "573/2025 Sb.",
+   "ba95": "34.70",
+   "ba98": "39.00",
+   "nafta": "34.10",
+   "elektrina_kwh": "7.20"
+  },
+  {
+   "od": "2026-06-01",
+   "do": "2026-09-30",
+   "predpis": "573/2025 Sb. ve znění 78/2026 Sb.",
+   "ba95": "34.70",
+   "ba98": "39.00",
+   "nafta": "44.50",
+   "elektrina_kwh": "7.20"
+  },
+  {
+   "od": "2026-10-01",
+   "do": "2026-12-31",
+   "predpis": "573/2025 Sb. ve znění 78/2026 a 175/2026 Sb.",
+   "ba95": "41.80",
+   "ba98": "39.00",
+   "nafta": "44.50",
+   "elektrina_kwh": "7.20"
+  },
+  {
+   "od": "2027-01-01",
+   "do": "2027-12-31",
+   "predpis": "301/2026 Sb.",
+   "ba95": "39.70",
+   "ba98": "43.30",
+   "nafta": "44.90",
+   "elektrina_kwh": "6.50"
+  }
+ ],
+ "zahranicni_stravne": [
+  {
+   "od": "2026-01-01",
+   "do": "2026-12-31",
+   "predpis": "489/2025 Sb.",
+   "sazby": [
+    {
+     "id": "afghanistan",
+     "nazev": "Afghánistán",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "albanie",
+     "nazev": "Albánie",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "alzirsko",
+     "nazev": "Alžírsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "andorra",
+     "nazev": "Andorra",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "angola",
+     "nazev": "Angola",
+     "mena": "EUR",
+     "sazba": 60
+    },
+    {
+     "id": "argentina",
+     "nazev": "Argentina",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "armenie",
+     "nazev": "Arménie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "australie-a-oceanie",
+     "nazev": "Austrálie a Oceánie – ostrovní státy",
+     "mena": "USD",
+     "sazba": 70,
+     "zahrnuje": [
+      "Americká Samoa",
+      "Cookovy ostrovy",
+      "Fidži",
+      "Guam",
+      "Kiribati",
+      "Kokosové ostrovy",
+      "Marshallovy ostrovy",
+      "Midwayské ostrovy",
+      "Mikronésie",
+      "Nauru",
+      "Niue",
+      "Norfolk",
+      "Palau",
+      "Papua Nová Guinea",
+      "Pitcairnův ostrov",
+      "Šalamounovy ostrovy",
+      "Společenství Severních Marian",
+      "Tokelau",
+      "Tonga",
+      "Tuvalu",
+      "Vanuatu",
+      "Velikonoční ostrov",
+      "Východní Timor",
+      "Ostrov Wake",
+      "Západní Samoa"
+     ]
+    },
+    {
+     "id": "azerbajdzan",
+     "nazev": "Ázerbájdžán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "bahamy",
+     "nazev": "Bahamy",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "bahrajn",
+     "nazev": "Bahrajn",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "banglades",
+     "nazev": "Bangladéš",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "belgie",
+     "nazev": "Belgie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "belize",
+     "nazev": "Belize",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "benin",
+     "nazev": "Benin",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "bermudy",
+     "nazev": "Bermudy",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "belorusko",
+     "nazev": "Bělorusko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "bhutan",
+     "nazev": "Bhútán",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "bolivie",
+     "nazev": "Bolívie",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "bosna-a-hercegovina",
+     "nazev": "Bosna a Hercegovina",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "botswana",
+     "nazev": "Botswana",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "brazilie",
+     "nazev": "Brazílie",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "brunej",
+     "nazev": "Brunej",
+     "mena": "USD",
+     "sazba": 40
+    },
+    {
+     "id": "bulharsko",
+     "nazev": "Bulharsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "burkina-faso",
+     "nazev": "Burkina Faso",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "burundi",
+     "nazev": "Burundi",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "cad",
+     "nazev": "Čad",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "cerna-hora",
+     "nazev": "Černá Hora",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "cina",
+     "nazev": "Čína",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "dansko",
+     "nazev": "Dánsko",
+     "mena": "EUR",
+     "sazba": 65
+    },
+    {
+     "id": "dzibutsko",
+     "nazev": "Džibutsko",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "egypt",
+     "nazev": "Egypt",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "ekvador",
+     "nazev": "Ekvádor",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "eritrea",
+     "nazev": "Eritrea",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "estonsko",
+     "nazev": "Estonsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "etiopie",
+     "nazev": "Etiopie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "filipiny",
+     "nazev": "Filipíny",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "finsko",
+     "nazev": "Finsko",
+     "mena": "EUR",
+     "sazba": 65
+    },
+    {
+     "id": "francie",
+     "nazev": "Francie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "francouzska-zamorska-uzemi",
+     "nazev": "Francouzská zámořská území",
+     "mena": "EUR",
+     "sazba": 50,
+     "zahrnuje": [
+      "Francouzská Guyana",
+      "Francouzská Polynésie",
+      "Guadeloupe",
+      "Martinik",
+      "Mayotte",
+      "Nová Kaledonie",
+      "Réunion",
+      "Saint Pierre a Miquelon",
+      "Svatý Bartoloměj",
+      "Svatý Martin",
+      "Wallis a Futuna"
+     ]
+    },
+    {
+     "id": "gabon",
+     "nazev": "Gabon",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "gambie",
+     "nazev": "Gambie",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "ghana",
+     "nazev": "Ghana",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "gibraltar",
+     "nazev": "Gibraltar",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "gruzie",
+     "nazev": "Gruzie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "guatemala",
+     "nazev": "Guatemala",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "guinea",
+     "nazev": "Guinea",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "guinea-bissau",
+     "nazev": "Guinea-Bissau",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "guyana",
+     "nazev": "Guyana",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "honduras",
+     "nazev": "Honduras",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "hongkong",
+     "nazev": "Hongkong",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "chile",
+     "nazev": "Chile",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "chorvatsko",
+     "nazev": "Chorvatsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "indie",
+     "nazev": "Indie",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "indonesie",
+     "nazev": "Indonésie",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "irak",
+     "nazev": "Irák",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "iran",
+     "nazev": "Írán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "irsko",
+     "nazev": "Irsko",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "island",
+     "nazev": "Island",
+     "mena": "EUR",
+     "sazba": 65
+    },
+    {
+     "id": "italie",
+     "nazev": "Itálie",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "izrael",
+     "nazev": "Izrael",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "japonsko",
+     "nazev": "Japonsko",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "jemen",
+     "nazev": "Jemen",
+     "mena": "EUR",
+     "sazba": 35
+    },
+    {
+     "id": "jihoafricka-republika",
+     "nazev": "Jihoafrická republika",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "jizni-sudan",
+     "nazev": "Jižní Súdán",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "jordansko",
+     "nazev": "Jordánsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "kambodza",
+     "nazev": "Kambodža",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "kamerun",
+     "nazev": "Kamerun",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "kanada",
+     "nazev": "Kanada",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "kapverdy",
+     "nazev": "Kapverdy",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "karibik-ostrovni-staty",
+     "nazev": "Karibik – ostrovní státy",
+     "mena": "USD",
+     "sazba": 60,
+     "zahrnuje": [
+      "Anguilla",
+      "Antigua a Barbuda",
+      "Aruba",
+      "Barbados",
+      "Curaçao",
+      "Dominika",
+      "Dominikánská republika",
+      "Grenada",
+      "Haiti",
+      "Jamajka",
+      "Kajmanské ostrovy",
+      "Montserrat",
+      "Britské panenské ostrovy",
+      "Portoriko",
+      "Svatá Lucie",
+      "Svatý Kryštof a Nevis",
+      "Svatý Vincent a Grenadiny",
+      "Trinidad a Tobago",
+      "Turks a Caicos"
+     ]
+    },
+    {
+     "id": "katar",
+     "nazev": "Katar",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "kazachstan",
+     "nazev": "Kazachstán",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "kena",
+     "nazev": "Keňa",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "kolumbie",
+     "nazev": "Kolumbie",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "komory",
+     "nazev": "Komory",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "konzska-republika",
+     "nazev": "Konžská republika",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "konzska-demokraticka-republika",
+     "nazev": "Konžská demokratická republika",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "korejska-lidove-demokraticka-republika",
+     "nazev": "Korejská lidově demokratická republika",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "korejska-republika",
+     "nazev": "Korejská republika",
+     "mena": "EUR",
+     "sazba": 60
+    },
+    {
+     "id": "kosovo",
+     "nazev": "Kosovo",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "kostarika",
+     "nazev": "Kostarika",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "kuba",
+     "nazev": "Kuba",
+     "mena": "EUR",
+     "sazba": 60
+    },
+    {
+     "id": "kuvajt",
+     "nazev": "Kuvajt",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "kypr",
+     "nazev": "Kypr",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "kyrgyzstan",
+     "nazev": "Kyrgyzstán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "laos",
+     "nazev": "Laos",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "lesotho",
+     "nazev": "Lesotho",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "libanon",
+     "nazev": "Libanon",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "liberie",
+     "nazev": "Libérie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "libye",
+     "nazev": "Libye",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "lichtenstejnsko",
+     "nazev": "Lichtenštejnsko",
+     "mena": "CHF",
+     "sazba": 75
+    },
+    {
+     "id": "litva",
+     "nazev": "Litva",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "lotyssko",
+     "nazev": "Lotyšsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "lucembursko",
+     "nazev": "Lucembursko",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "macao",
+     "nazev": "Macao",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "madagaskar",
+     "nazev": "Madagaskar",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "madarsko",
+     "nazev": "Maďarsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "malajsie",
+     "nazev": "Malajsie",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "malawi",
+     "nazev": "Malawi",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "maledivy",
+     "nazev": "Maledivy",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "mali",
+     "nazev": "Mali",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "malta",
+     "nazev": "Malta",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "maroko",
+     "nazev": "Maroko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "mauretanie",
+     "nazev": "Mauretánie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "mauricius",
+     "nazev": "Mauricius",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "mexiko",
+     "nazev": "Mexiko",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "moldavsko",
+     "nazev": "Moldavsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "monako",
+     "nazev": "Monako",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "mongolsko",
+     "nazev": "Mongolsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "mosambik",
+     "nazev": "Mosambik",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "myanmar",
+     "nazev": "Myanmar",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "namibie",
+     "nazev": "Namibie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "nemecko",
+     "nazev": "Německo",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "nepal",
+     "nazev": "Nepál",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "niger",
+     "nazev": "Niger",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "nigerie",
+     "nazev": "Nigérie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "nikaragua",
+     "nazev": "Nikaragua",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "nizozemsko",
+     "nazev": "Nizozemsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "norsko",
+     "nazev": "Norsko",
+     "mena": "EUR",
+     "sazba": 65
+    },
+    {
+     "id": "novy-zeland",
+     "nazev": "Nový Zéland",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "oman",
+     "nazev": "Omán",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "pakistan",
+     "nazev": "Pákistán",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "panama",
+     "nazev": "Panama",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "paraguay",
+     "nazev": "Paraguay",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "peru",
+     "nazev": "Peru",
+     "mena": "USD",
+     "sazba": 52
+    },
+    {
+     "id": "pobrezi-slonoviny",
+     "nazev": "Pobřeží Slonoviny",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "polsko",
+     "nazev": "Polsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "portugalsko",
+     "nazev": "Portugalsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "rakousko",
+     "nazev": "Rakousko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "rovnikova-guinea",
+     "nazev": "Rovníková Guinea",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "rumunsko",
+     "nazev": "Rumunsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "rusko",
+     "nazev": "Rusko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "rwanda",
+     "nazev": "Rwanda",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "recko",
+     "nazev": "Řecko",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "salvador",
+     "nazev": "Salvador",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "san-marino",
+     "nazev": "San Marino",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "saudska-arabie",
+     "nazev": "Saúdská Arábie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "senegal",
+     "nazev": "Senegal",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "severni-makedonie",
+     "nazev": "Severní Makedonie",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "seychely",
+     "nazev": "Seychely",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "sierra-leone",
+     "nazev": "Sierra Leone",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "singapur",
+     "nazev": "Singapur",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "spojene-arabske-emiraty",
+     "nazev": "Spojené arabské emiráty",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "slovensko",
+     "nazev": "Slovensko",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "slovinsko",
+     "nazev": "Slovinsko",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "somalsko",
+     "nazev": "Somálsko",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "spojene-staty-americke",
+     "nazev": "Spojené státy americké",
+     "mena": "USD",
+     "sazba": 70
+    },
+    {
+     "id": "srbsko",
+     "nazev": "Srbsko",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "sri-lanka",
+     "nazev": "Srí Lanka",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "stredoafricka-republika",
+     "nazev": "Středoafrická republika",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "sudan",
+     "nazev": "Súdán",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "surinam",
+     "nazev": "Surinam",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "svaty-tomas-a-princuv-ostrov",
+     "nazev": "Svatý Tomáš a Princův ostrov",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "svazijsko",
+     "nazev": "Svazijsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "syrie",
+     "nazev": "Sýrie",
+     "mena": "EUR",
+     "sazba": 60
+    },
+    {
+     "id": "spanelsko",
+     "nazev": "Španělsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "svedsko",
+     "nazev": "Švédsko",
+     "mena": "EUR",
+     "sazba": 65
+    },
+    {
+     "id": "svycarsko",
+     "nazev": "Švýcarsko",
+     "mena": "CHF",
+     "sazba": 75
+    },
+    {
+     "id": "tadzikistan",
+     "nazev": "Tádžikistán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "tanzanie",
+     "nazev": "Tanzanie",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "thajsko",
+     "nazev": "Thajsko",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "tchaj-wan",
+     "nazev": "Tchaj-wan",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "togo",
+     "nazev": "Togo",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "tunisko",
+     "nazev": "Tunisko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "turecko",
+     "nazev": "Turecko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "turkmenistan",
+     "nazev": "Turkmenistán",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "uganda",
+     "nazev": "Uganda",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "ukrajina",
+     "nazev": "Ukrajina",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "uruguay",
+     "nazev": "Uruguay",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "uzbekistan",
+     "nazev": "Uzbekistán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "vatikan",
+     "nazev": "Vatikán",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "velka-britanie",
+     "nazev": "Velká Británie",
+     "mena": "GBP",
+     "sazba": 45
+    },
+    {
+     "id": "venezuela",
+     "nazev": "Venezuela",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "vietnam",
+     "nazev": "Vietnam",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "zambie",
+     "nazev": "Zambie",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "zimbabwe",
+     "nazev": "Zimbabwe",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "ostatni",
+     "nazev": "Ostatní země neuvedené v příloze",
+     "mena": "EUR",
+     "sazba": 35
+    }
+   ]
+  },
+  {
+   "od": "2027-01-01",
+   "do": "2027-12-31",
+   "predpis": "283/2026 Sb.",
+   "sazby": [
+    {
+     "id": "afghanistan",
+     "nazev": "Afghánistán",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "albanie",
+     "nazev": "Albánie",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "alzirsko",
+     "nazev": "Alžírsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "andorra",
+     "nazev": "Andorra",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "angola",
+     "nazev": "Angola",
+     "mena": "EUR",
+     "sazba": 60
+    },
+    {
+     "id": "argentina",
+     "nazev": "Argentina",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "armenie",
+     "nazev": "Arménie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "australie-a-oceanie",
+     "nazev": "Austrálie a Oceánie",
+     "mena": "USD",
+     "sazba": 70,
+     "zahrnuje": [
+      "Austrálie",
+      "Fidži",
+      "Heardův ostrov a McDonaldovy ostrovy",
+      "Kiribati",
+      "Kokosové ostrovy",
+      "Marshallovy ostrovy",
+      "Mikronésie",
+      "Nauru",
+      "Norfolk",
+      "Palau",
+      "Papua Nová Guinea",
+      "Samoa",
+      "Šalamounovy ostrovy",
+      "Tonga",
+      "Tuvalu",
+      "Vanuatu",
+      "Vánoční ostrov",
+      "Velikonoční ostrov",
+      "Východní Timor"
+     ]
+    },
+    {
+     "id": "azerbajdzan",
+     "nazev": "Ázerbájdžán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "bahamy",
+     "nazev": "Bahamy",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "bahrajn",
+     "nazev": "Bahrajn",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "banglades",
+     "nazev": "Bangladéš",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "belgie",
+     "nazev": "Belgie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "belize",
+     "nazev": "Belize",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "benin",
+     "nazev": "Benin",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "belorusko",
+     "nazev": "Bělorusko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "bhutan",
+     "nazev": "Bhútán",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "bolivie",
+     "nazev": "Bolívie",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "bosna-a-hercegovina",
+     "nazev": "Bosna a Hercegovina",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "botswana",
+     "nazev": "Botswana",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "brazilie",
+     "nazev": "Brazílie",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "brunej",
+     "nazev": "Brunej",
+     "mena": "USD",
+     "sazba": 40
+    },
+    {
+     "id": "bulharsko",
+     "nazev": "Bulharsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "burkina-faso",
+     "nazev": "Burkina Faso",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "burundi",
+     "nazev": "Burundi",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "cad",
+     "nazev": "Čad",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "cerna-hora",
+     "nazev": "Černá Hora",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "cina",
+     "nazev": "Čína",
+     "mena": "EUR",
+     "sazba": 50,
+     "zahrnuje": [
+      "Hongkong",
+      "Macao"
+     ]
+    },
+    {
+     "id": "dansko",
+     "nazev": "Dánsko",
+     "mena": "EUR",
+     "sazba": 70,
+     "zahrnuje": [
+      "Faerské ostrovy",
+      "Grónsko"
+     ]
+    },
+    {
+     "id": "dzibutsko",
+     "nazev": "Džibutsko",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "egypt",
+     "nazev": "Egypt",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "ekvador",
+     "nazev": "Ekvádor",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "eritrea",
+     "nazev": "Eritrea",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "estonsko",
+     "nazev": "Estonsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "etiopie",
+     "nazev": "Etiopie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "filipiny",
+     "nazev": "Filipíny",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "finsko",
+     "nazev": "Finsko",
+     "mena": "EUR",
+     "sazba": 65,
+     "zahrnuje": [
+      "Alandy"
+     ]
+    },
+    {
+     "id": "francie",
+     "nazev": "Francie",
+     "mena": "EUR",
+     "sazba": 50,
+     "zahrnuje": [
+      "Francouzská Guyana",
+      "Francouzská jižní a antarktická území",
+      "Francouzská Polynésie",
+      "Guadeloupe",
+      "Martinik",
+      "Mayotte",
+      "Nová Kaledonie",
+      "Réunion",
+      "Saint Pierre a Miquelon",
+      "Svatý Bartoloměj",
+      "Svatý Martin (francouzská část)",
+      "Wallis a Futuna"
+     ]
+    },
+    {
+     "id": "gabon",
+     "nazev": "Gabon",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "gambie",
+     "nazev": "Gambie",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "ghana",
+     "nazev": "Ghana",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "gruzie",
+     "nazev": "Gruzie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "guatemala",
+     "nazev": "Guatemala",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "guinea",
+     "nazev": "Guinea",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "guinea-bissau",
+     "nazev": "Guinea-Bissau",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "guyana",
+     "nazev": "Guyana",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "honduras",
+     "nazev": "Honduras",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "chile",
+     "nazev": "Chile",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "chorvatsko",
+     "nazev": "Chorvatsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "indie",
+     "nazev": "Indie",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "indonesie",
+     "nazev": "Indonésie",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "irak",
+     "nazev": "Irák",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "iran",
+     "nazev": "Írán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "irsko",
+     "nazev": "Irsko",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "island",
+     "nazev": "Island",
+     "mena": "EUR",
+     "sazba": 70
+    },
+    {
+     "id": "italie",
+     "nazev": "Itálie",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "izrael",
+     "nazev": "Izrael",
+     "mena": "USD",
+     "sazba": 70
+    },
+    {
+     "id": "japonsko",
+     "nazev": "Japonsko",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "jemen",
+     "nazev": "Jemen",
+     "mena": "EUR",
+     "sazba": 35
+    },
+    {
+     "id": "jihoafricka-republika",
+     "nazev": "Jihoafrická republika",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "jizni-sudan",
+     "nazev": "Jižní Súdán",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "jordansko",
+     "nazev": "Jordánsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "kambodza",
+     "nazev": "Kambodža",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "kamerun",
+     "nazev": "Kamerun",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "kanada",
+     "nazev": "Kanada",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "kapverdy",
+     "nazev": "Kapverdy",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "karibik-ostrovni-staty",
+     "nazev": "Karibik - ostrovní státy",
+     "mena": "USD",
+     "sazba": 60,
+     "zahrnuje": [
+      "Antigua a Barbuda",
+      "Barbados",
+      "Dominika",
+      "Dominikánská republika",
+      "Grenada",
+      "Haiti",
+      "Jamajka",
+      "Svatá Lucie",
+      "Svatý Kryštof a Nevis",
+      "Svatý Vincent a Grenadiny",
+      "Trinidad a Tobago"
+     ]
+    },
+    {
+     "id": "katar",
+     "nazev": "Katar",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "kazachstan",
+     "nazev": "Kazachstán",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "kena",
+     "nazev": "Keňa",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "kolumbie",
+     "nazev": "Kolumbie",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "komory",
+     "nazev": "Komory",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "konzska-republika",
+     "nazev": "Konžská republika",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "konzska-demokraticka-republika",
+     "nazev": "Konžská demokratická republika",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "korejska-lidove-demokraticka-republika",
+     "nazev": "Korejská lidově demokratická republika",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "korejska-republika",
+     "nazev": "Korejská republika",
+     "mena": "EUR",
+     "sazba": 60
+    },
+    {
+     "id": "kosovo",
+     "nazev": "Kosovo",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "kostarika",
+     "nazev": "Kostarika",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "kuba",
+     "nazev": "Kuba",
+     "mena": "EUR",
+     "sazba": 60
+    },
+    {
+     "id": "kuvajt",
+     "nazev": "Kuvajt",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "kypr",
+     "nazev": "Kypr",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "kyrgyzstan",
+     "nazev": "Kyrgyzstán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "laos",
+     "nazev": "Laos",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "lesotho",
+     "nazev": "Lesotho",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "libanon",
+     "nazev": "Libanon",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "liberie",
+     "nazev": "Libérie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "libye",
+     "nazev": "Libye",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "lichtenstejnsko",
+     "nazev": "Lichtenštejnsko",
+     "mena": "CHF",
+     "sazba": 75
+    },
+    {
+     "id": "litva",
+     "nazev": "Litva",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "lotyssko",
+     "nazev": "Lotyšsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "lucembursko",
+     "nazev": "Lucembursko",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "madagaskar",
+     "nazev": "Madagaskar",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "madarsko",
+     "nazev": "Maďarsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "malajsie",
+     "nazev": "Malajsie",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "malawi",
+     "nazev": "Malawi",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "maledivy",
+     "nazev": "Maledivy",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "mali",
+     "nazev": "Mali",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "malta",
+     "nazev": "Malta",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "maroko",
+     "nazev": "Maroko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "mauretanie",
+     "nazev": "Mauretánie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "mauricius",
+     "nazev": "Mauricius",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "mexiko",
+     "nazev": "Mexiko",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "moldavsko",
+     "nazev": "Moldavsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "monako",
+     "nazev": "Monako",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "mongolsko",
+     "nazev": "Mongolsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "mosambik",
+     "nazev": "Mosambik",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "myanmar",
+     "nazev": "Myanmar",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "namibie",
+     "nazev": "Namibie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "nemecko",
+     "nazev": "Německo",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "nepal",
+     "nazev": "Nepál",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "niger",
+     "nazev": "Niger",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "nigerie",
+     "nazev": "Nigérie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "nikaragua",
+     "nazev": "Nikaragua",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "nizozemsko",
+     "nazev": "Nizozemsko",
+     "mena": "EUR",
+     "sazba": 50,
+     "zahrnuje": [
+      "Aruba",
+      "Curaçao",
+      "Karibské Nizozemsko (Bonaire, Svatý Eustach a Saba)",
+      "Svatý Martin (nizozemská část)"
+     ]
+    },
+    {
+     "id": "norsko",
+     "nazev": "Norsko",
+     "mena": "EUR",
+     "sazba": 65,
+     "zahrnuje": [
+      "Bouvetův ostrov",
+      "Špicberky a Jan Mayen"
+     ]
+    },
+    {
+     "id": "novy-zeland",
+     "nazev": "Nový Zéland",
+     "mena": "USD",
+     "sazba": 65,
+     "zahrnuje": [
+      "Cookovy ostrovy",
+      "Niue",
+      "Tokelau"
+     ]
+    },
+    {
+     "id": "oman",
+     "nazev": "Omán",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "pakistan",
+     "nazev": "Pákistán",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "panama",
+     "nazev": "Panama",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "paraguay",
+     "nazev": "Paraguay",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "peru",
+     "nazev": "Peru",
+     "mena": "USD",
+     "sazba": 52
+    },
+    {
+     "id": "pobrezi-slonoviny",
+     "nazev": "Pobřeží slonoviny",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "polsko",
+     "nazev": "Polsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "portugalsko",
+     "nazev": "Portugalsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "rakousko",
+     "nazev": "Rakousko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "rovnikova-guinea",
+     "nazev": "Rovníková Guinea",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "rumunsko",
+     "nazev": "Rumunsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "rusko",
+     "nazev": "Rusko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "rwanda",
+     "nazev": "Rwanda",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "recko",
+     "nazev": "Řecko",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "salvador",
+     "nazev": "Salvador",
+     "mena": "USD",
+     "sazba": 45
+    },
+    {
+     "id": "san-marino",
+     "nazev": "San Marino",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "saudska-arabie",
+     "nazev": "Saúdská Arábie",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "senegal",
+     "nazev": "Senegal",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "severni-makedonie",
+     "nazev": "Severní Makedonie",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "seychely",
+     "nazev": "Seychely",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "sierra-leone",
+     "nazev": "Sierra Leone",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "singapur",
+     "nazev": "Singapur",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "slovensko",
+     "nazev": "Slovensko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "slovinsko",
+     "nazev": "Slovinsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "somalsko",
+     "nazev": "Somálsko",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "spojene-arabske-emiraty",
+     "nazev": "Spojené arabské emiráty",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "spojene-staty-americke",
+     "nazev": "Spojené státy americké",
+     "mena": "USD",
+     "sazba": 70,
+     "zahrnuje": [
+      "Americká Samoa",
+      "Americké Panenské ostrovy",
+      "Guam",
+      "Midwayské ostrovy",
+      "Portoriko",
+      "Severní Mariany",
+      "ostrov Wake"
+     ]
+    },
+    {
+     "id": "srbsko",
+     "nazev": "Srbsko",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "sri-lanka",
+     "nazev": "Srí Lanka",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "stredoafricka-republika",
+     "nazev": "Středoafrická republika",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "sudan",
+     "nazev": "Súdán",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "surinam",
+     "nazev": "Surinam",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "svaty-tomas-a-princuv-ostrov",
+     "nazev": "Svatý Tomáš a Princův ostrov",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "svazijsko",
+     "nazev": "Svazijsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "syrie",
+     "nazev": "Sýrie",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "spanelsko",
+     "nazev": "Španělsko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "svedsko",
+     "nazev": "Švédsko",
+     "mena": "EUR",
+     "sazba": 65
+    },
+    {
+     "id": "svycarsko",
+     "nazev": "Švýcarsko",
+     "mena": "CHF",
+     "sazba": 75
+    },
+    {
+     "id": "tadzikistan",
+     "nazev": "Tádžikistán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "tanzanie",
+     "nazev": "Tanzanie",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "thajsko",
+     "nazev": "Thajsko",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "tchaj-wan",
+     "nazev": "Tchaj-wan",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "togo",
+     "nazev": "Togo",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "tunisko",
+     "nazev": "Tunisko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "turecko",
+     "nazev": "Turecko",
+     "mena": "EUR",
+     "sazba": 50
+    },
+    {
+     "id": "turkmenistan",
+     "nazev": "Turkmenistán",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "uganda",
+     "nazev": "Uganda",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "ukrajina",
+     "nazev": "Ukrajina",
+     "mena": "EUR",
+     "sazba": 45
+    },
+    {
+     "id": "uruguay",
+     "nazev": "Uruguay",
+     "mena": "USD",
+     "sazba": 60
+    },
+    {
+     "id": "uzbekistan",
+     "nazev": "Uzbekistán",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "vatikan",
+     "nazev": "Vatikán",
+     "mena": "EUR",
+     "sazba": 55
+    },
+    {
+     "id": "velka-britanie",
+     "nazev": "Velká Británie",
+     "mena": "GBP",
+     "sazba": 50,
+     "zahrnuje": [
+      "Anguilla",
+      "Bermudy",
+      "Britské indickooceánské území",
+      "Britské Panenské ostrovy",
+      "Falklandy",
+      "Gibraltar",
+      "Guernsey",
+      "Jersey",
+      "Jižní Georgie a Jižní Sandwichovy ostrovy",
+      "Kajmanské ostrovy",
+      "Ostrov Man",
+      "Montserrat",
+      "Pitcairnovy ostrovy",
+      "Svatá Helena, Ascension a Tristan da Cunha",
+      "Turks a Caicos"
+     ]
+    },
+    {
+     "id": "venezuela",
+     "nazev": "Venezuela",
+     "mena": "USD",
+     "sazba": 65
+    },
+    {
+     "id": "vietnam",
+     "nazev": "Vietnam",
+     "mena": "EUR",
+     "sazba": 40
+    },
+    {
+     "id": "zambie",
+     "nazev": "Zambie",
+     "mena": "USD",
+     "sazba": 55
+    },
+    {
+     "id": "zimbabwe",
+     "nazev": "Zimbabwe",
+     "mena": "USD",
+     "sazba": 50
+    },
+    {
+     "id": "ostatni",
+     "nazev": "Ostatní území neuvedená v příloze",
+     "mena": "EUR",
+     "sazba": 40
+    }
+   ]
+  }
+ ]
+}
