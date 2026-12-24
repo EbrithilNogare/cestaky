@@ -13,6 +13,18 @@ export function najdi<T extends Moznost>(moznosti: T[], dotaz: string): T[] {
   return moznosti.map(m => ({ m, p: poradi(m) })).filter(x => x.p < 9).sort((a, b) => a.p - b.p).map(x => x.m)
 }
 
+const mezery = (s: string) => s.trim().replace(/\s+/g, ' ')
+/** Kód měny velkými písmeny, jiný text beze změny. */
+export const vlastniMena = (t: string) => /^[a-z]{3}$/i.test(t.trim()) ? t.trim().toUpperCase() : mezery(t)
+/** Česko v seznamu zahraničních sazeb není, ale uživatel ho může napsat. */
+export const vlastniStat = (t: string) => ['cz', 'cr', 'cesko', 'ceska republika'].includes(mezery(bezDiakritiky(t))) ? 'cz' : mezery(t)
+/** Nalezené položky a nakonec přesně to, co uživatel napsal, pokud to v seznamu není. */
+export function nabidni(moznosti: Moznost[], text: string, vlastni?: (t: string) => string): (Moznost & { vlastni?: boolean })[] {
+  const nalezene = najdi(moznosti, text), id = vlastni?.(text)
+  if (!id || moznosti.some(m => m.id === id || bezDiakritiky(m.nazev) === bezDiakritiky(id))) return nalezene
+  return [...nalezene, { id, nazev: mezery(text), vlastni: true }]
+}
+
 /** Měny v oběhu podle ISO 4217, vpředu nejčastější. */
 const KODY = `CZK EUR USD GBP CHF NOK PLN HUF SEK DKK
 AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CLP CNY COP CRC CUP CVE DJF DOP DZD EGP ERN ETB FJD FKP GEL GHS GIP GMD GNF GTQ GYD

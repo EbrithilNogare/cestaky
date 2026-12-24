@@ -15,7 +15,7 @@ export function kopieCesty(c: Cesta): Cesta {
 }
 export function novaCesta(n: Nastaveni): Cesta {
   return {
-    id: noveId(), stav: 'nova', prislo: '', cislo: '', jmeno: n.jmeno, ucel: VYCHOZI_UCEL, zahranicni: false, dopravaTam: 'auto', dopravaZpet: 'auto',
+    id: noveId(), stav: 'nova', prislo: '', cislo: '', jmeno: n.jmeno, ucel: VYCHOZI_UCEL, zahranicni: false, dopravaTam: 'auto', dopravaZpet: 'auto', zpetRucne: false,
     start: { misto: '', cas: bezCasu() }, cil: { misto: '', cas: bezCasu() }, cilStat: '', zpet: { misto: '', cas: bezCasu() }, konec: { misto: '', cas: bezCasu() },
     hraniceTam: [novaHranice('', true)], hraniceZpet: [novaHranice(CZ, true)], letyTam: [novyLet()], letyZpet: [novyLet(CZ)],
     preruseni: [], jidla: {}, statDne: {}, vydaje: [],

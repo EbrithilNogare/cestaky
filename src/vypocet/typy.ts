@@ -1,5 +1,8 @@
-/** Datum „2027-01-31“ a čas „08:30“, obojí v českém čase. */
-export type Cas = { d: string; t: string; /** Předvyplnila aplikace, uživatel nepotvrdil. */ auto?: boolean }
+/**
+ * Datum „2027-01-31“ a čas „08:30“. Úplný údaj je vždy v českém čase, i když ho uživatel zadává v místním.
+ * Neúplný zůstává tak, jak byl napsaný.
+ */
+export type Cas = { d: string; t: string; /** Předvyplnila aplikace, uživatel nepotvrdil. */ auto?: boolean; /** Uživatel ho zadává v českém čase, i když je jinde. */ cesky?: boolean; /** Vybrané pásmo ve státě, kde jich je víc. */ zona?: string }
 export type Bod = { misto: string; cas: Cas }
 /** Vjezd do státu. Prázdný stát u cesty tam znamená cílový stát. */
 export type Hranice = { id: string; stat: string; cas: Cas; odhad: boolean }
@@ -47,6 +50,8 @@ export type Cesta = {
   zahranicni: boolean
   dopravaTam: Doprava
   dopravaZpet: Doprava
+  /** Dopravu zpět vybral uživatel, už se neřídí cestou tam. */
+  zpetRucne: boolean
   start: Bod
   cil: Bod
   cilStat: string

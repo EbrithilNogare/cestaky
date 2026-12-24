@@ -46,7 +46,7 @@ const JINAK: Record<string, string[]> = {
 
 export function sazbaStatu(sazby: Sazby, stat: string, datum: string) {
   const o = sazbaKeDni(sazby, 'zahranicni_stravne', datum)
-  for (const id of [stat, ...(JINAK[stat] ?? [])]) {
+  for (const id of [stat, ...(Object.hasOwn(JINAK, stat) ? JINAK[stat] : [])]) {
     const s = o.sazby.find(x => x.id === id) ?? o.sazby.find(x => x.zahrnuje?.some(u => slug(u) === id))
     if (s) return { ...s, predpis: o.predpis, od: o.od, do: o.do, neuvedene: false }
   }

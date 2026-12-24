@@ -1,4 +1,4 @@
-import type { Cas, Cesta, Nastaveni } from './typy'
+import type { Cas, Cesta, Doprava, Nastaveni } from './typy'
 import { casHranice } from './useky'
 
 type Krok = { klic: string; cas: Cas; nastav: (x: Cas) => void; odhad?: boolean }
@@ -30,11 +30,20 @@ export function navaz(c: Cesta, klic: string, n: Nastaveni) {
       }
       const prazdne = !x.cas.d && !x.cas.t
       if (!x.cas.auto && !(prvni && prazdne)) return
-      x.nastav({ d: zdroj.d, t: zdroj.t, auto: true })
+      x.nastav({ d: zdroj.d, t: zdroj.t, auto: true, ...(x.cas.cesky && { cesky: true }), ...(x.cas.zona && { zona: x.cas.zona }) })
       prvni = false
     }
     return
   }
+}
+
+/** Doprava zpět se řídí cestou tam jen do chvíle, než ji uživatel vybere nebo na cestě zpět něco vyplní. */
+export function zmenDopravuTam(c: Cesta, v: Doprava, n: Nastaveni) {
+  const vyplneno = [c.konec.cas, c.zpet.cas, ...c.letyZpet.flatMap(l => [l.odlet, l.prilet]), ...c.hraniceZpet.filter(h => !h.odhad).map(h => h.cas)].some(x => !x.auto && (x.d || x.t))
+    || c.letyZpet.length > 1 || c.hraniceZpet.length > 1
+  if (!c.zpetRucne && !vyplneno) c.dopravaZpet = v
+  c.dopravaTam = v
+  navaz(c, 'start', n); navaz(c, 'zpet', n)
 }
 
 /** Předvyplněné časy, které nikdo nepotvrdil. */

@@ -30,6 +30,7 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
   }
   poRade('start', c.start.cas, 'odjezd na cestu')
   if (c.zahranicni && !c.cilStat) chyba('cilStat', 'Vyberte cílový stát.')
+  if (c.zahranicni && c.cilStat === 'cz') chyba('cilStat', 'Cílem zahraniční cesty nemůže být Česko. Změňte druh cesty na tuzemskou.')
   const smer = (s: 'tam' | 'zpet') => {
     if (!c.zahranicni) return
     const S = s === 'tam' ? 'Tam' : 'Zpet'
@@ -76,7 +77,7 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
     if (!x || x.zaporne) { chyba(pole, `${nazev[0].toUpperCase() + nazev.slice(1)} musí být kladné číslo, například 1250,50.`); return null }
     return x
   }
-  const menaOk = (pole: string, m: string) => { if (!znamaMena(m)) chyba(pole, m ? `Měnu ${m} neznáme. Vyberte ji ze seznamu.` : 'Vyberte měnu.') }
+  const menaOk = (pole: string, m: string) => { if (!m.trim()) chyba(pole, 'Vyberte měnu.'); else if (!znamaMena(m)) pozor(pole, `Měna „${m}“ není v seznamu. Zkontrolujte ji, kurz k ní bude potřeba opsat ručně.`) }
   for (const v of c.vydaje) {
     const pole = `vydaj-${v.id}`
     const x = castka(pole, v.castka, 'částka')

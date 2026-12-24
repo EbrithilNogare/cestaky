@@ -25,7 +25,7 @@ function plna(): Cesta {
   return c
 }
 /** Označení řádků a čas úpravy se odkazem nepřenáší. */
-const bezOznaceni = (c: Cesta) => JSON.parse(JSON.stringify({ ...c, upraveno: '' }, (k, v) => k === 'id' ? 0 : v))
+const bezOznaceni = (c: Cesta) => JSON.parse(JSON.stringify({ ...c, upraveno: '', zpetRucne: 0 }, (k, v) => k === 'id' ? 0 : v))
 
 it('plná i nová cesta projde odkazem beze ztráty', async () => {
   for (const c of [plna(), novaCesta(VYCHOZI_NASTAVENI)]) {

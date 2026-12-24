@@ -1,13 +1,16 @@
-import type { Cesta, Nastaveni } from './typy'
+import { mistniCas } from './pasma'
+import type { Cas, Cesta, Nastaveni } from './typy'
 import { dalsiDen } from './sazby'
 import { minuty } from './useky'
 
 const DEN = /^\d{4}-\d\d-\d\d$/
 /** Noci od příjezdu do cíle po odjezd zpět. Noci uvnitř přerušení hradí zaměstnanec. */
 export function pocetNoci(c: Cesta, n: Nastaveni): number | null {
-  const od = c.cil.cas.d || c.start.cas.d, konec = c.zpet.cas.d || c.konec.cas.d
+  // Noc se počítá podle místního data, české může být o den napřed.
+  const mistni = (klic: string, x: Cas) => mistniCas(c, klic, x)
+  const od = mistni('cil', c.cil.cas).d || c.start.cas.d, konec = mistni('zpet', c.zpet.cas).d || c.konec.cas.d
   if (!DEN.test(od) || !DEN.test(konec) || konec < od) return null
-  const volno = n.hotelPriPreruseni ? [] : c.preruseni.map(p => [minuty(p.od), minuty(p.do)])
+  const volno = n.hotelPriPreruseni ? [] : c.preruseni.map(p => [minuty(mistni(`${p.id}-od`, p.od)), minuty(mistni(`${p.id}-do`, p.do))])
   let r = 0
   for (let d = dalsiDen(od), i = 0; d <= konec && i < 999; d = dalsiDen(d), i++) {
     const pulnoc = minuty({ d, t: '00:00' })!

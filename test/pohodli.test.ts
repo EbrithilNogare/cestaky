@@ -5,7 +5,7 @@ import { precti, prazdnyStav, PRIBALENE } from '../src/uloziste/uloziste'
 import { crc32, sesit } from '../src/uloziste/xlsx'
 import { spocitej } from '../src/vypocet/cesta'
 import { dopocitej, pocetNoci } from '../src/vypocet/dopocet'
-import { MENY, moznostiStatu, najdi, znamaMena } from '../src/vypocet/hledani'
+import { MENY, moznostiStatu, nabidni, najdi, vlastniMena, vlastniStat, znamaMena } from '../src/vypocet/hledani'
 import { zkontroluj } from '../src/vypocet/kontrola'
 import { kopieCesty, novaCesta, VYCHOZI_NASTAVENI as N } from '../src/vypocet/nova'
 import { seznamStatu, VYCHOZI_SAZBY } from '../src/vypocet/sazby'
@@ -27,11 +27,31 @@ it('našeptávač nehledí na diakritiku ani velikost písmen a nabídne nejlep�
   expect(najdi(staty, 'xyz')).toEqual([])
   expect(najdi(staty, '')[0].id).toBe('slovensko')
 })
-it('seznam měn zná všechny měny ze sazeb i z kurzů a odmítne neexistující', () => {
+it('seznam měn zná všechny měny ze sazeb i z kurzů a na neznámou jen upozorní', () => {
   for (const o of VYCHOZI_SAZBY.zahranicni_stravne) for (const s of o.sazby) expect(znamaMena(s.mena)).toBe(true)
   for (const m of Object.keys(PRIBALENE['2026-01-02'])) if (m !== 'XDR') expect(znamaMena(m), m).toBe(true)
   const c = cesta(); c.zaloha = { castka: '12', mena: 'JHK', datum: '2026-03-01' }
-  expect(zkontroluj(c, N).some(z => z.chyba && z.text.includes('JHK'))).toBe(true)
+  const z = zkontroluj(c, N).filter(z => z.pole === 'zaloha'); expect(z.map(x => x.chyba)).toEqual([false]); expect(z[0].text).toContain('JHK')
+  c.zaloha.mena = ''; expect(zkontroluj(c, N).some(z => z.chyba && z.text === 'Vyberte měnu.')).toBe(true)
+})
+it('nabídne i vlastní text, ale jen když v seznamu není', () => {
+  const m = (t: string) => nabidni(MENY, t, vlastniMena).at(-1), s = (t: string) => nabidni(staty, t, vlastniStat).at(-1)
+  expect(m('jhk')).toEqual({ id: 'JHK', nazev: 'jhk', vlastni: true })
+  expect(m('eur')?.vlastni).toBeUndefined(); expect(s('NEMECKO')?.vlastni).toBeUndefined()
+  expect(s(' Horní  Dolní ')).toEqual({ id: 'Horní Dolní', nazev: 'Horní Dolní', vlastni: true })
+  expect(s('česko')?.id).toBe('cz'); expect(nabidni(staty, 'xyz')).toEqual([]); expect(nabidni(staty, '', vlastniStat).some(x => x.vlastni)).toBe(false)
+  expect(nabidni(staty, 'rak', vlastniStat).map(x => x.id)).toEqual(['rakousko', 'irak', 'rak'])
+})
+it('vlastní stát se spočítá sazbou neuvedených území a vlastní měna ručním kurzem', () => {
+  const c = cesta(); Object.assign(c, { zahranicni: true, cilStat: 'constructor' })
+  c.hraniceTam = [{ id: 'a', stat: '', cas: cas('2026-03-02', '07:00'), odhad: false }]; c.hraniceZpet = [{ id: 'b', stat: 'cz', cas: cas('2026-03-05', '17:00'), odhad: false }]
+  c.vydaje = [hotel({ druh: 'vedlejsi', castka: '10', mena: 'JHK', nociAuto: undefined })]
+  const v = () => spocitej(c, N, VYCHOZI_SAZBY, PRIBALENE)
+  expect(v().zpravy.filter(z => z.chyba)).toEqual([]); expect(v().zpravy.some(z => z.text.includes('neuvádí'))).toBe(true)
+  expect(v().vyplata.find(x => x.mena === 'CZK')?.castka).toBe(null)
+  c.kurzy = { JHK: { kurz: '3', mnozstvi: '1', datum: '2026-03-02' } }
+  expect(v().vyplata.find(x => x.mena === 'CZK')?.castka?.text(0)).toBe(String(30 + Number(v().stravne.tuz.text(0))))
+  c.cilStat = 'cz'; expect(v().zpravy.some(z => z.chyba && z.pole === 'cilStat')).toBe(true)
 })
 it('počet nocí se bere z délky cesty, bez nocí v přerušení', () => {
   const c = cesta()

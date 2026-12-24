@@ -3,7 +3,8 @@ import type { Vysledek } from '../vypocet/cesta'
 import { VYDAJE } from '../vypocet/cesta'
 import { ctiVlozeny, najdiKurz, type Listky } from '../vypocet/meny'
 import { VYCHOZI_UCEL, bezCasu, novaHranice, noveId, novyLet } from '../vypocet/nova'
-import { navaz } from '../vypocet/navaznost'
+import { navaz, zmenDopravuTam } from '../vypocet/navaznost'
+import { casy, naMistni, pasmaCesty, type Pasmo } from '../vypocet/pasma'
 import { casHranice, dny } from '../vypocet/useky'
 import type { Sazby } from '../vypocet/sazby'
 import { stravne } from '../vypocet/stravne'
@@ -12,17 +13,21 @@ import { NULA, naCislo } from '../vypocet/zlomek'
 import { OBLASTI, limitUbytovani, menaLimitu, oblast } from '../vypocet/ubytovani'
 import type { Auto, Cas, Cesta, Oblast, Doprava, DruhVydaje, Nastaveni, Palivo } from '../vypocet/typy'
 import { Mena, Stat } from './Naseptavac'
-import { Datum, DatumCas, Hlasky, Odebrat, Prepinac, Sekce, Text, Vyber, Zaskrtni, datum, denTydne, hodiny, penize } from './prvky'
+import { Datum, DatumCas, Hlasky, Odebrat, Prepinac, Sekce, Text, VRadku, Vyber, Zaskrtni, datum, denTydne, hodiny, penize } from './prvky'
 
 type Uprav = (f: (c: Cesta) => void) => void
 type Staty = { id: string; nazev: string }[]
-type P = { c: Cesta; uprav: Uprav; n: Nastaveni; staty: Staty; v: Vysledek; listky: Listky; vlozListky: (l: Listky) => void; sazby: Sazby }
+type P = { c: Cesta; uprav: Uprav; n: Nastaveni; staty: Staty; v: Vysledek; listky: Listky; vlozListky: (l: Listky) => void; sazby: Sazby; pasma: Map<string, Pasmo> }
 
 const DOPRAVA: [string, string][] = [['auto', 'Auto'], ['vlak', 'Vlak'], ['autobus', 'Autobus'], ['letadlo', 'Letadlo']]
 export const VOZIDLA: [string, string][] = [['osobni', 'Osobní auto'], ['jednostopa', 'Motocykl nebo tříkolka'], ['nakladni', 'Nákladní auto, autobus, traktor']]
 export const PALIVA: [string, string][] = [['ba95', 'Benzin 95'], ['ba98', 'Benzin 98'], ['nafta', 'Nafta'], ['elektrina_kwh', 'Elektřina'], ['jine', 'LPG, CNG, jiné']]
 
-function Trasa({ smer, c, uprav, n, staty }: P & { smer: 'tam' | 'zpet' }) {
+function CasPole({ p, ...x }: { p: P; klic: string; odhad?: boolean; popis: string; hodnota: Cas; zmena: (c: Cas) => void; pole?: string }) {
+  return <DatumCas {...x} pasmo={p.pasma.get(x.klic)} zmenaPasma={z => p.uprav(c => { const k = casy(c).find(y => y.klic === x.klic); k?.nastav({ ...k.cas, ...z }) })} />
+}
+function Trasa({ smer, ...p }: P & { smer: 'tam' | 'zpet' }) {
+  const { c, uprav, n, staty } = p
   const S = smer === 'tam' ? 'Tam' : 'Zpet'
   if (!c.zahranicni) return null
   if (c[`doprava${S}`] === 'letadlo') {
@@ -30,9 +35,9 @@ function Trasa({ smer, c, uprav, n, staty }: P & { smer: 'tam' | 'zpet' }) {
     return <div class="radky">{lety.map((l, i) => {
       const posledni = i === lety.length - 1
       return <div class="radek" key={l.id} id={`pole-let-${l.id}`}>
-        <DatumCas popis="Odlet" klic={`${l.id}-odlet`} hodnota={l.odlet} zmena={x => uprav(c => { c[k][i].odlet = x; navaz(c, `${l.id}-odlet`, n) })} />
-        <DatumCas popis="Přílet" klic={`${l.id}-prilet`} hodnota={l.prilet} zmena={x => uprav(c => { c[k][i].prilet = x; navaz(c, `${l.id}-prilet`, n) })} />
-        {smer === 'zpet' && posledni ? <p class="pevne">Přílet do ČR</p>
+        <CasPole p={p} popis="Odlet" klic={`${l.id}-odlet`} hodnota={l.odlet} zmena={x => uprav(c => { c[k][i].odlet = x; navaz(c, `${l.id}-odlet`, n) })} />
+        <CasPole p={p} popis="Přílet" klic={`${l.id}-prilet`} hodnota={l.prilet} zmena={x => uprav(c => { c[k][i].prilet = x; navaz(c, `${l.id}-prilet`, n) })} />
+        {smer === 'zpet' && posledni ? <VRadku><p class="pevne">Přílet do ČR</p></VRadku>
           : <Stat popis="Přistání ve státě" staty={staty} hodnota={l.stat} prazdny={posledni ? 'cílový stát' : 'vyberte stát'} zmena={x => uprav(c => { c[k][i].stat = x })} />}
         {lety.length > 1 && !(smer === 'zpet' && posledni) && <Odebrat co="let" akce={() => uprav(c => { c[k].splice(i, 1) })} />}
         <Hlasky pole={`let-${l.id}`} />
@@ -49,12 +54,12 @@ function Trasa({ smer, c, uprav, n, staty }: P & { smer: 'tam' | 'zpet' }) {
     const posledni = i === h.length - 1, ceska = smer === 'tam' ? i === 0 : posledni
     const cas = casHranice(c, smer, i, n)
     return <div class="radek" key={x.id} id={`pole-hranice-${x.id}`}>
-      <DatumCas popis={ceska ? 'Přechod české hranice' : 'Přechod další hranice'} klic={x.id} odhad={x.odhad} hodnota={cas} zmena={v => uprav(c => { c[k][i].cas = v; c[k][i].odhad = false; navaz(c, x.id, n) })} />
-      {smer === 'zpet' && posledni ? <p class="pevne">Vjezd do ČR</p>
+      <CasPole p={p} popis={ceska ? 'Přechod české hranice' : 'Přechod další hranice'} klic={x.id} odhad={x.odhad} hodnota={cas} zmena={v => uprav(c => { c[k][i].cas = v; c[k][i].odhad = false; navaz(c, x.id, n) })} />
+      {smer === 'zpet' && posledni ? <VRadku><p class="pevne">Vjezd do ČR</p></VRadku>
         : <Stat popis="Vjezd do státu" staty={staty} hodnota={x.stat} prazdny={smer === 'tam' && posledni ? 'cílový stát' : 'vyberte stát'} zmena={v => uprav(c => { c[k][i].stat = v })} />}
       {!ceska && <Odebrat co="hranici" akce={() => uprav(c => { c[k].splice(i, 1) })} />}
       <Hlasky pole={`hranice-${x.id}`} />
-      {x.odhad && cas.d && <button type="button" onClick={() => uprav(c => { c[k][i].cas = cas; c[k][i].odhad = false })}>Čas souhlasí</button>}
+      {x.odhad && cas.d && <VRadku><button type="button" onClick={() => uprav(c => { c[k][i].cas = cas; c[k][i].odhad = false })}>Čas souhlasí</button></VRadku>}
     </div>
   })}
     <div class="tlacitka">
@@ -71,7 +76,9 @@ function Dny(p: P) {
   if (!d.length) return <p class="uvod">Dny se objeví po vyplnění začátku a konce cesty.</p>
   const J = [['s', 'Snídaně'], ['o', 'Oběd'], ['v', 'Večeře']] as const
   const snidane = d.slice(1).every(x => c.jidla[x.datum]?.s)
+  const zona = p.pasma.get('cil')?.mistni, pulnoc = zona && naMistni({ d: d[d.length > 1 ? 1 : 0].datum, t: '00:00' }, zona)
   return <>
+    {pulnoc && pulnoc.t !== '00:00' && <p class="hlaska">Dny se počítají podle českého času. Česká půlnoc je v cíli v {pulnoc.t.replace(/^0/, '')}. {pulnoc.t >= '12:00' ? 'Jídla po této hodině zaškrtněte až k následujícímu dni.' : 'Jídla před touto hodinou zaškrtněte k předchozímu dni.'}</p>}
     {d.length > 1 && <button type="button" onClick={() => uprav(c => { for (const x of d.slice(1)) (c.jidla[x.datum] ??= {}).s = !snidane })}>{snidane ? 'Zrušit snídaně' : 'Snídaně každý den kromě prvního'}</button>}
     <div class="tabulka"><table class="jidla"><thead><tr><th scope="col">Den</th>{J.map(j => <th scope="col">{j[1]}</th>)}</tr></thead><tbody>
       {d.map((x, i) => {
@@ -80,7 +87,7 @@ function Dny(p: P) {
           <th scope="row">{denTydne(x.datum)} {datum(x.datum)}
             <span class="drobne">{volno ? 'přerušeno' : [x.cr ? `ČR ${hodiny(x.cr)}` : '', x.za ? `zahraničí ${hodiny(x.za)}` : ''].filter(Boolean).join(', ')}</span>
             {vd?.volbaStatu && <label class="drobne">Sazba státu <select value={vd.zahr?.stat} onChange={e => { const s = e.currentTarget.value; uprav(c => { c.statDne[x.datum] = s }) }}>
-              {[...new Set([...(n.tranzitCil ? Object.keys(x.staty) : vd.shoda), vd.zahr!.stat])].map(s => <option value={s} selected={s === vd.zahr?.stat}>{staty.find(y => y.id === s)?.nazev}</option>)}</select></label>}
+              {[...new Set([...(n.tranzitCil ? Object.keys(x.staty) : vd.shoda), vd.zahr!.stat])].map(s => <option value={s} selected={s === vd.zahr?.stat}>{staty.find(y => y.id === s)?.nazev ?? s}</option>)}</select></label>}
           </th>
           {J.map(([k, t]) => {
             const j = c.jidla[x.datum] ?? {}
@@ -116,7 +123,7 @@ function VlastniAuto({ c, uprav }: P) {
           <Text popis="Popis" hodnota={j.popis} zmena={v => z(a => { a.jizdy[i].popis = v })} />
           <Text popis={c.zahranicni ? 'Km v ČR' : 'Kilometry'} cislo doplneno={j.kmAuto} hodnota={j.km} zmena={v => z(a => { a.jizdy[i].km = v; delete a.jizdy[i].kmAuto })} />
           {c.zahranicni && <Text popis="Km v zahraničí" cislo doplneno={j.kmAuto} hodnota={j.kmZahr} zmena={v => z(a => { a.jizdy[i].kmZahr = v; delete a.jizdy[i].kmAuto })} />}
-          {j.kmAuto && (j.km || j.kmZahr) && <button type="button" onClick={() => z(a => { delete a.jizdy[i].kmAuto })}>Kilometry souhlasí</button>}
+          {j.kmAuto && (j.km || j.kmZahr) && <VRadku><button type="button" onClick={() => z(a => { delete a.jizdy[i].kmAuto })}>Kilometry souhlasí</button></VRadku>}
           <Odebrat co="jízdu" akce={() => z(a => { a.jizdy.splice(i, 1) })} />
           <Hlasky pole={`jizda-${j.id}`} />
         </div>)}
@@ -174,7 +181,7 @@ function Vydaje({ c, uprav, n, listky }: P) {
       <Mena popis="Měna" hodnota={x.mena} zmena={v => z(y => { y.mena = v })} />
       {x.druh === 'ubytovani' && <>
         <Text popis={c.preruseni.length && !n.hotelPriPreruseni ? 'Počet nocí bez přerušení' : 'Počet nocí'} cislo doplneno={x.nociAuto} hodnota={x.noci} zmena={v => z(y => { y.noci = v; delete y.nociAuto })} />
-        {x.nociAuto && x.noci && <button type="button" onClick={() => z(y => { delete y.nociAuto })}>Počet nocí souhlasí</button>}
+        {x.nociAuto && x.noci && <VRadku><button type="button" onClick={() => z(y => { delete y.nociAuto })}>Počet nocí souhlasí</button></VRadku>}
         <Vyber popis="Limit za noc" hodnota={x.oblast || oblast(x, c)} zmena={v => z(y => { y.oblast = v as Oblast })} moznosti={(Object.keys(OBLASTI) as Oblast[]).map(o => [o, `${OBLASTI[o]}, ${n.limity[o]} ${menaLimitu(o) === 'CZK' ? 'Kč' : 'EUR'}`])} />
       </>}
       {x.druh === 'ubytovani' && c.preruseni.length > 0 && !n.hotelPriPreruseni && <Text popis="Z toho za přerušení" cislo hodnota={x.zaPreruseni} zmena={v => z(y => { y.zaPreruseni = v })} />}
@@ -225,12 +232,13 @@ function Kurzy({ c, uprav, v, listky, vlozListky }: P) {
   </>
 }
 
-export function Formular(p: P) {
+export function Formular(q: Omit<P, 'pasma'>) {
+  const pasma = pasmaCesty(q.c), p: P = { ...q, pasma }
   const { c, uprav, staty, n } = p
   const zahr = c.zahranicni
   const bod = (k: 'start' | 'cil' | 'zpet' | 'konec', popisMista: string, popisCasu: string, zaloha = '') => <>
     <Text popis={popisMista} hodnota={c[k].misto} placeholder={zaloha} navrh zmena={v => uprav(c => { c[k].misto = v })} />
-    <DatumCas popis={popisCasu} pole={k} klic={k} hodnota={c[k].cas} zmena={(x: Cas) => uprav(c => {
+    <CasPole p={p} popis={popisCasu} pole={k} klic={k} hodnota={c[k].cas} zmena={(x: Cas) => uprav(c => {
       c[k].cas = x
       navaz(c, k, n)
     })} /></>
@@ -244,22 +252,22 @@ export function Formular(p: P) {
         {zahr && <Stat popis="Cílový stát" pole="cilStat" staty={staty} prazdny="vyberte stát" hodnota={c.cilStat} zmena={v => uprav(c => { c.cilStat = v })} />}
       </div>
     </Sekce>
-    <Sekce nadpis="Cesta tam" popis={zahr ? 'Všechny časy zadávejte v českém čase, i ty v zahraničí.' : undefined}>
-      <Prepinac popis="Doprava" hodnota={c.dopravaTam} moznosti={DOPRAVA} zmena={v => uprav(c => { if (c.dopravaZpet === c.dopravaTam) c.dopravaZpet = v as Doprava; c.dopravaTam = v as Doprava; navaz(c, 'start', n); navaz(c, 'zpet', n) })} />
+    <Sekce nadpis="Cesta tam" popis={[...pasma.values()].some(x => x.mistni) ? 'Časy opište tak, jak jsou na letence nebo na hodinách v daném místě. Na český čas je přepočítáme.' : undefined}>
+      <Prepinac popis="Doprava" hodnota={c.dopravaTam} moznosti={DOPRAVA} zmena={v => uprav(c => zmenDopravuTam(c, v as Doprava, n))} />
       <div class="mrizka">{bod('start', 'Odkud', zahr && c.dopravaTam === 'letadlo' ? 'Odjezd na letiště' : 'Odjezd')}</div>
       <Trasa {...p} smer="tam" />
       <div class="mrizka">{bod('cil', 'Kam', 'Příjezd do cíle')}</div>
     </Sekce>
     <Sekce nadpis="Cesta zpět">
-      <Prepinac popis="Doprava" hodnota={c.dopravaZpet} moznosti={DOPRAVA} zmena={v => uprav(c => { c.dopravaZpet = v as Doprava; navaz(c, 'zpet', n) })} />
+      <Prepinac potvrzuje popis="Doprava" hodnota={c.dopravaZpet} moznosti={DOPRAVA} zmena={v => uprav(c => { c.dopravaZpet = v as Doprava; c.zpetRucne = true; navaz(c, 'zpet', n) })} />
       <div class="mrizka">{bod('zpet', 'Odkud', 'Odjezd zpět', c.cil.misto)}</div>
       <Trasa {...p} smer="zpet" />
       <div class="mrizka">{bod('konec', 'Kam', 'Návrat, konec cesty', c.start.misto)}</div>
     </Sekce>
     <Sekce nadpis="Přerušení cesty" popis="Dohodnuté volno zaměstnance. Od konce práce do jejího dalšího začátku se stravné nepočítá. Běžný víkend na cestě sem nepatří.">
       <div class="radky">{c.preruseni.map((x, i) => <div class="radek" key={x.id} id={`pole-preruseni-${x.id}`}>
-        <DatumCas popis="Konec práce" hodnota={x.od} zmena={v => uprav(c => { c.preruseni[i].od = v })} />
-        <DatumCas popis="Začátek další práce" hodnota={x.do} zmena={v => uprav(c => { c.preruseni[i].do = v })} />
+        <CasPole p={p} popis="Konec práce" klic={`${x.id}-od`} hodnota={x.od} zmena={v => uprav(c => { c.preruseni[i].od = v })} />
+        <CasPole p={p} popis="Začátek další práce" klic={`${x.id}-do`} hodnota={x.do} zmena={v => uprav(c => { c.preruseni[i].do = v })} />
         <Text popis="Důvod" hodnota={x.duvod} zmena={v => uprav(c => { c.preruseni[i].duvod = v })} />
         <Odebrat co="přerušení" akce={() => uprav(c => { c.preruseni.splice(i, 1) })} />
         <Hlasky pole={`preruseni-${x.id}`} />

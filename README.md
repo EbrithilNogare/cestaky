@@ -5,6 +5,7 @@
 Výpočet cestovních náhrad pro roky 2026 a 2027. Aplikace je jediný soubor `cestaky.html`: otevřete ho v prohlížeči, nic se neinstaluje a data zůstávají ve vašem počítači.
 
 - **Soukromí.** Zadané cesty se nikam neodesílají, ani z online verze. Online verze a stažený soubor mají každý vlastní úložiště, data mezi nimi přenesete zálohou.
+- **Místní časy.** Časy v zahraničí se opisují tak, jak jsou na letence. Na český čas, ve kterém se počítá, je převede aplikace i s letním časem.
 - **Předání účetní.** Tlačítko pod tiskem zkopíruje odkaz s vyplněnou cestou. Vede na adresu, kde aplikace právě běží, proto nefunguje ze souboru otevřeného z disku. Kdo ho otevře, má cestu předvyplněnou a uloženou ve svém prohlížeči. Údaje jsou v odkazu až za znakem `#`, na server se neposílají, ale přečte je každý, kdo odkaz dostane.
 - **Přehled pro účetní.** V seznamu cest jde hledat, označit cestu jako zkontrolovanou nebo proplacenou a zobrazené cesty vyexportovat do Excelu. U cesty z odkazu aplikace porovná výsledek s tím, co vyšlo odesílateli.
 - **Hlášení chyb.** Stránka Nahlásit chybu pošle napsaný text přes službu Web3Forms na e-mail správce. Cesty se nepřikládají.

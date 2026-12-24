@@ -169,7 +169,7 @@ Kontroly vstupů: návaznost časů, přerušení uvnitř cesty, chybějící sa
 - **Peníze:** nepoužívat desetinná čísla v plovoucí čárce. Počítat ve zlomcích nebo celých číslech a zaokrouhlit až na konci.
 - **Ukládání:** `localStorage` s číslem verze dat. Prohlížeč může data smazat a jsou vázaná na jeden prohlížeč i umístění souboru, proto je export a import JSON **povinný** a aplikace zálohu připomíná.
 - **Kurzy ČNB:** API ČNB nejde volat přímo ze stránky, neposílá hlavičku CORS (ověřeno 24. 12. 2026). První verze proto nabídne ruční zadání, odkaz na kurzovní lístek a vložení jeho zkopírovaného textu, i ke zpětnému datu. Pro příkazy z roku 2026 lze po 31. 12. přibalit [roční soubor kurzů ČNB 2026](https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/rok.txt?rok=2026). Nepoužívat cizí proxy.
-- **Čas:** všechny časy se zadávají **v českém čase** a pole to uvádějí. Odlet z ČR i přílet do ČR jsou na letence v českém čase, ale časy v cílovém státě se musí převést. Změna letního času se u nočních cest jen ohlásí upozorněním.
+- **Čas:** v zahraničí se zadávají **místní časy**, jak jsou na letence, a aplikace je převede na český čas. U států s více pásmy se vybírá město. Uložené časy, výpočet i dělení na dny jsou v českém čase. Změna letního času se u nočních cest jen ohlásí upozorněním.
 - **Soukromí:** žádná analytika ani požadavky na internet.
 
 ```

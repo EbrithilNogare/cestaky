@@ -39,7 +39,10 @@ function podleVzoru<T>(vzor: T, x: unknown): T {
   if (!objekt(vzor)) return (typeof x === typeof vzor && !Array.isArray(x) ? x : vzor) as T
   const r: Record<string, any> = {}
   for (const [k, v] of Object.entries(vzor)) r[k] = Array.isArray(v) ? v : podleVzoru(v, objekt(x) ? x[k] : undefined)
-  if ('d' in vzor && 't' in vzor && objekt(x) && x.auto === true) r.auto = true
+  if ('d' in vzor && 't' in vzor && objekt(x)) {
+    for (const k of ['auto', 'cesky']) if (x[k] === true) r[k] = true
+    if (typeof x.zona === 'string') r.zona = x.zona
+  }
   return r as T
 }
 const pole = <T,>(x: unknown, vzor: T): T[] => Array.isArray(x) ? x.filter(objekt).map(y => podleVzoru(vzor, y)) : []
@@ -67,6 +70,8 @@ function ctiCestu(x: Record<string, any>): Cesta {
   r.auto.jizdy = pole(x.auto?.jizdy, { id: '', datum: '', popis: '', km: '', kmZahr: '' })
   priznak(r.auto.jizdy, x.auto?.jizdy, 'kmAuto')
   if (!Object.hasOwn(STAVY, r.stav)) r.stav = 'nova'
+  // U starších cest a cest z odkazu nejde poznat, co kdo vybral, proto se na nic nesahá.
+  if (typeof x.zpetRucne !== 'boolean') r.zpetRucne = true
   if (!PRISLO.test(r.prislo)) r.prislo = ''
   const mapa = (y: unknown, ok: (z: any) => boolean) => objekt(y) ? Object.fromEntries(Object.entries(y).filter(([, z]) => ok(z))) : {}
   r.jidla = mapa(x.jidla, objekt)

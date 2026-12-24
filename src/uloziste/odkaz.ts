@@ -26,7 +26,7 @@ function rozdil(vzor: Obj, x: Obj): Obj {
     else if (objekt(v)) { const d = Object.keys(v).length ? rozdil(v, x[k]) : x[k]; if (Object.keys(d).length) r[k] = d }
     else if (x[k] !== v) r[k] = x[k]
   }
-  if ('d' in vzor && 't' in vzor && x.auto === true) r.auto = true
+  if ('d' in vzor && 't' in vzor) for (const k of ['auto', 'cesky', 'zona']) if (x[k]) r[k] = x[k]
   return r
 }
 const RADKY = ['hraniceTam', 'hraniceZpet', 'letyTam', 'letyZpet', 'preruseni', 'vydaje'] as const
@@ -36,7 +36,7 @@ export function zkratka(c: Cesta): string {
   let n = 0
   for (const k of RADKY) for (const r of x[k]) r.id = String(++n)
   for (const r of x.auto.jizdy) r.id = String(++n)
-  const { upraveno: _, stav: _s, prislo: _p, ...r } = rozdil(novaCesta(VYCHOZI_NASTAVENI), x)
+  const { upraveno: _, stav: _s, prislo: _p, zpetRucne: _z, ...r } = rozdil(novaCesta(VYCHOZI_NASTAVENI), x)
   return JSON.stringify(r)
 }
 

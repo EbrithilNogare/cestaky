@@ -3,6 +3,7 @@ import { useContext, useEffect, useId, useState } from 'preact/hooks'
 import type { Zprava } from '../vypocet/kontrola'
 import type { Zlomek } from '../vypocet/zlomek'
 import type { Cas } from '../vypocet/typy'
+import { jdePrevest, naCesky, naMistni, posunUtc, type Pasmo } from '../vypocet/pasma'
 
 export const Zpravy = createContext<Zprava[]>([])
 /** Nevyplněné údaje se vypisují souhrnně u výsledku, ne červeně u každého pole. */
@@ -30,8 +31,7 @@ export function Pole({ popis, pole, napoveda, siroke, children }: { popis: strin
   return <div class={siroke ? 'pole siroke' : 'pole'} id={pole && `pole-${pole}`}>
     <label for={id}>{popis}</label>
     {children(id)}
-    {napoveda && <p class="napoveda">{napoveda}</p>}
-    {pole && <Hlasky pole={pole} />}
+    <div class="pod">{napoveda && <p class="napoveda">{napoveda}</p>}{pole && <Hlasky pole={pole} />}</div>
   </div>
 }
 export function Text({ doplneno, cervene, popis, hodnota, zmena, cislo, pole, placeholder, navrh, napoveda, siroke }: { doplneno?: boolean; cervene?: boolean; navrh?: boolean; popis: string; hodnota: string; zmena: (v: string) => void; cislo?: boolean; pole?: string; placeholder?: string; napoveda?: string; siroke?: boolean }) {
@@ -51,34 +51,52 @@ export function upravCas(v: string): string {
   if (!m || +m[1] > 23 || +(m[2] ?? 0) > 59) return v.trim()
   return `${m[1].padStart(2, '0')}:${m[2] ?? '00'}`
 }
-export function DatumCas({ popis, hodnota, zmena, pole, klic, odhad }: { klic?: string; odhad?: boolean; popis: string; hodnota: Cas; zmena: (c: Cas) => void; pole?: string }) {
+type VstupCasu = { klic?: string; odhad?: boolean; popis: string; hodnota: Cas; zmena: (c: Cas) => void; pole?: string; pasmo?: Pasmo; zmenaPasma?: (x: Pick<Cas, 'cesky' | 'zona'>) => void }
+/** Uživatel vidí a píše čas v pásmu daného místa. Ven jde vždy čas český. */
+export function DatumCas({ popis, hodnota, zmena, pole, klic, odhad, pasmo, zmenaPasma }: VstupCasu) {
   const id = useId()
-  const [t, setT] = useState(hodnota.t)
-  useEffect(() => setT(hodnota.t), [hodnota.t])
-  const spatne = t !== '' && t === hodnota.t && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+  const zona = pasmo?.zona ?? '', uplny = jdePrevest(hodnota)
+  const cas = zona ? naMistni(hodnota, zona) : hodnota
+  const [t, setT] = useState(cas.t)
+  useEffect(() => setT(cas.t), [cas.t])
+  const spatne = t !== '' && t === cas.t && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)
   const barva = hodnota.auto || odhad ? 'doplneno' : ''
+  // Vyplněný čas si drží i město, pod kterým ho uživatel zadal.
+  const zapsana = zona && pasmo!.mesta!.length > 1 ? zona : hodnota.zona
+  const posli = (d: string, t: string) => {
+    const x: Cas = { d, t, ...(hodnota.cesky && { cesky: true }), ...(zapsana && { zona: zapsana }) }
+    zmena(zona ? naCesky(x, zona) : x)
+  }
+  const druhy = pasmo?.mistni && uplny ? (zona ? hodnota : naMistni(hodnota, pasmo.mistni)) : null
   return <div class="pole datumcas" id={klic ? `pole-cas-${klic}` : pole && `pole-${pole}`} role="group" aria-label={popis}>
-    <label for={id}>{popis}</label>
+    <label for={id}>{popis}{pasmo?.mistni && ' '}{pasmo?.mistni && <span class="ktery">{zona ? `místní čas, ${posunUtc(hodnota, zona)}` : `český čas, ${posunUtc(hodnota)}`}</span>}</label>
     <div class="dvojice">
-      <input id={id} class={hodnota.d ? barva : 'prazdne'} type="date" min="2020-01-01" max="2099-12-31" aria-label={`${popis}, datum`} value={hodnota.d} onInput={e => zmena({ d: e.currentTarget.value, t: upravCas(t) })} />
+      <input id={id} class={cas.d ? barva : 'prazdne'} type="date" min="2020-01-01" max="2099-12-31" aria-label={`${popis}, datum`} value={cas.d} onInput={e => posli(e.currentTarget.value, upravCas(t))} />
       <input type="text" inputMode="numeric" class={`cas ${barva}`} autocomplete="off" placeholder="8:30" aria-label={`${popis}, čas`} value={t}
-        onInput={e => { const v = e.currentTarget.value; setT(v); if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) zmena({ d: hodnota.d, t: v }) }}
-        onBlur={() => { const v = upravCas(t); setT(v); if (v !== hodnota.t) zmena({ d: hodnota.d, t: v }) }} />
+        onInput={e => { const v = e.currentTarget.value; setT(v); if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) posli(cas.d, v) }}
+        onBlur={() => { const v = upravCas(t); setT(v); if (v !== cas.t) posli(cas.d, v) }} />
     </div>
-    {spatne && <p class="hlaska chyba" role="alert">Čas zadejte od 0:00 do 23:59, například 8:30.</p>}
-    {hodnota.auto && hodnota.t && <p class="predvyplneno">Předvyplněno podle předchozího času. <button type="button" class="odkaz" aria-label={`${popis}: čas souhlasí`} onClick={() => zmena({ d: hodnota.d, t: hodnota.t })}>Souhlasí</button></p>}
-    {pole && <Hlasky pole={pole} />}
+    <div class="pod">{pasmo?.mistni && <div class="pasmo">
+      {zona && pasmo.mesta!.length > 1 && <select aria-label={`${popis}, časové pásmo`} value={zona} onChange={e => zmenaPasma?.({ zona: e.currentTarget.value })}>{pasmo.mesta!.map(m => <option value={m.zona} selected={m.zona === zona}>{posunUtc(hodnota, m.zona)} · {m.nazev}</option>)}</select>}
+      <p>{druhy && <span class="prepocet">= {druhy.d !== cas.d && `${datum(druhy.d)} `}{druhy.t} {zona ? 'českého' : 'místního'} času ({posunUtc(hodnota, zona ? undefined : pasmo!.mistni)})</span>} <button type="button" class="odkaz" aria-label={`${popis}: ${zona ? 'zadat v českém čase' : 'zadat v místním čase'}`} onClick={() => zmenaPasma?.({ cesky: zona ? true : undefined })}>{zona ? 'Zadat česky' : 'Zadat místní'}</button></p></div>}
+      {pasmo && !pasmo.mesta && <p class="napoveda">Časové pásmo tohoto státu neznáme, zadejte český čas.</p>}
+      {spatne && <p class="hlaska chyba" role="alert">Čas zadejte od 0:00 do 23:59, například 8:30.</p>}
+      {hodnota.auto && hodnota.t && <p class="predvyplneno">Předvyplněno podle předchozího času. <button type="button" class="odkaz" aria-label={`${popis}: čas souhlasí`} onClick={() => posli(cas.d, cas.t)}>Souhlasí</button></p>}
+      {pole && <Hlasky pole={pole} />}</div>
   </div>
 }
 export function Zaskrtni({ popis, hodnota, zmena, napoveda }: { popis: string; hodnota: boolean; zmena: (v: boolean) => void; napoveda?: string }) {
   return <div class="zaskrtni"><label><input type="checkbox" checked={hodnota} onChange={e => zmena(e.currentTarget.checked)} /> {popis}</label>{napoveda && <p class="napoveda">{napoveda}</p>}</div>
 }
-export function Prepinac({ popis, hodnota, zmena, moznosti }: { popis: string; hodnota: string; zmena: (v: string) => void; moznosti: [string, string][] }) {
+/** `potvrzuje`: i kliknutí na už vybranou možnost je volba uživatele. */
+export function Prepinac({ popis, hodnota, zmena, moznosti, potvrzuje }: { potvrzuje?: boolean; popis: string; hodnota: string; zmena: (v: string) => void; moznosti: [string, string][] }) {
   const id = useId()
   return <fieldset class="prepinac"><legend>{popis}</legend><div>{moznosti.map(([v, t]) =>
-    <label class={v === hodnota ? 'zvoleno' : ''}><input type="radio" name={id} checked={v === hodnota} onChange={() => zmena(v)} />{t}</label>)}</div></fieldset>
+    <label class={v === hodnota ? 'zvoleno' : ''}><input type="radio" name={id} checked={v === hodnota} onChange={() => zmena(v)} onClick={() => { if (potvrzuje && v === hodnota) zmena(v) }} />{t}</label>)}</div></fieldset>
 }
 export function Sekce({ nadpis, popis, children }: { nadpis: string; popis?: string; children: ComponentChildren }) {
   return <section class="sekce"><h2>{nadpis}</h2>{popis && <p class="uvod">{popis}</p>}{children}</section>
 }
-export const Odebrat = ({ co, akce }: { co: string; akce: () => void }) => <button type="button" class="odebrat" onClick={akce} aria-label={`Odebrat ${co}`}>Odebrat</button>
+/** Tlačítko nebo text v řádku polí. Stojí na úrovni políček, ne popisků. */
+export const VRadku = ({ children }: { children: ComponentChildren }) => <div class="pole bezpopisku">{children}</div>
+export const Odebrat = ({ co, akce }: { co: string; akce: () => void }) => <VRadku><button type="button" class="odebrat" onClick={akce} aria-label={`Odebrat ${co}`}>Odebrat</button></VRadku>

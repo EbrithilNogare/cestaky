@@ -4,8 +4,9 @@ import { zachovana, type Kurz } from '../vypocet/meny'
 import { NULA, zl, type Zlomek } from '../vypocet/zlomek'
 import type { Vysledek as V } from '../vypocet/cesta'
 import type { Castka, VysledekDne } from '../vypocet/stravne'
+import { naMistni, pasmaCesty } from '../vypocet/pasma'
 import { casHranice } from '../vypocet/useky'
-import type { Cesta, Nastaveni } from '../vypocet/typy'
+import type { Cas, Cesta, Nastaveni } from '../vypocet/typy'
 import { chybi, datum, denTydne, hodiny, kdy, penize } from './prvky'
 
 type Nazev = (id: string) => string
@@ -108,7 +109,7 @@ function Kontrola({ v }: { v: V }) {
   return <><h3>Kontrolní přepočet na Kč</h3>
     <p class="napoveda">Jen pro kontrolu, před odečtením zálohy. Vyplácí se v měnách uvedených u konečné částky. Kurz ČNB pro {datum(v.denKurzu)}, {v.duvodKurzu}.</p>
     <table class="souhrn"><tbody>
-      {v.meny.map(m => <tr><th scope="row">{penize(m.castka, m.mena)}{m.kurz && m.mena !== 'CZK' && <Vypocet x={[`${m.kurz.mnozstvi} ${m.mena} = ${m.kurz.hodnota} Kč (ČNB ${datum(m.kurz.datum)}${m.kurz.rucni ? ', opsaný ručně' : ''})`]} />}</th><td>{m.kc ? penize(m.kc, 'CZK') : 'chybí kurz'}</td></tr>)}
+      {v.meny.map(m => <tr><th scope="row">{penize(m.castka, m.mena)}{' '}{m.kurz && m.mena !== 'CZK' && <Vypocet x={[`${m.kurz.mnozstvi} ${m.mena} = ${m.kurz.hodnota} Kč (ČNB ${datum(m.kurz.datum)}${m.kurz.rucni ? ', opsaný ručně' : ''})`]} />}</th><td>{m.kc ? penize(m.kc, 'CZK') : 'chybí kurz'}</td></tr>)}
       {v.celkemKc && !chybi.length && <tr class="soucet"><th scope="row">Celkem v Kč</th><td>{penize(v.celkemKc, 'CZK')}</td></tr>}
     </tbody></table></>
 }
@@ -148,23 +149,31 @@ export function Vysledek({ v, nazev }: { v: V; nazev: Nazev }) {
 
 export function Tisk({ c, v, n, nazev }: { c: Cesta; v: V; n: Nastaveni; nazev: Nazev }) {
   if (v.zpravy.some(z => z.chyba)) return <div class="tisk"><p>Vyúčtování není úplné. Nejdřív doplňte chybějící údaje.</p></div>
+  const pasma = pasmaCesty(c)
+  let mistni = false
+  const kdyKde = (klic: string, x: Cas) => {
+    const z = pasma.get(klic)?.mistni, m = z ? naMistni(x, z) : x
+    if (!z || (m.d === x.d && m.t === x.t)) return kdy(x)
+    mistni = true
+    return `${kdy(x)} (místní ${m.d === x.d ? '' : `${datum(m.d)} `}${m.t})`
+  }
   const trasa: [string, string][] = [[`Odjezd ${c.start.misto}`, kdy(c.start.cas)]]
   for (const s of ['tam', 'zpet'] as const) {
     const S = s === 'tam' ? 'Tam' : 'Zpet'
-    if (s === 'zpet') trasa.push([`Odjezd zpět ${c.zpet.misto || c.cil.misto}`, kdy(c.zpet.cas)])
+    if (s === 'zpet') trasa.push([`Odjezd zpět ${c.zpet.misto || c.cil.misto}`, kdyKde('zpet', c.zpet.cas)])
     if (c.zahranicni) {
-      if (c[`doprava${S}`] === 'letadlo') for (const l of c[`lety${S}`]) trasa.push([`Let, přistání: ${nazev(l.stat || c.cilStat)}`, `${kdy(l.odlet)} – ${kdy(l.prilet)}`])
-      else c[`hranice${S}`].forEach((h, i) => trasa.push([`Hranice, vjezd: ${nazev(h.stat || c.cilStat)}`, kdy(casHranice(c, s, i, n)) + (h.odhad ? ' (odhad)' : '')]))
+      if (c[`doprava${S}`] === 'letadlo') for (const l of c[`lety${S}`]) trasa.push([`Let, přistání: ${nazev(l.stat || c.cilStat)}`, `${kdyKde(`${l.id}-odlet`, l.odlet)} – ${kdyKde(`${l.id}-prilet`, l.prilet)}`])
+      else c[`hranice${S}`].forEach((h, i) => trasa.push([`Hranice, vjezd: ${nazev(h.stat || c.cilStat)}`, kdyKde(h.id, casHranice(c, s, i, n)) + (h.odhad ? ' (odhad)' : '')]))
     }
-    if (s === 'tam') trasa.push([`Příjezd ${c.cil.misto}`, kdy(c.cil.cas)])
+    if (s === 'tam') trasa.push([`Příjezd ${c.cil.misto}`, kdyKde('cil', c.cil.cas)])
   }
   trasa.push([`Návrat ${c.konec.misto || c.start.misto}`, kdy(c.konec.cas)])
-  for (const p of c.preruseni) trasa.push([`Přerušení${p.duvod ? `: ${p.duvod}` : ''}`, `${kdy(p.od)} – ${kdy(p.do)}`])
+  for (const p of c.preruseni) trasa.push([`Přerušení${p.duvod ? `: ${p.duvod}` : ''}`, `${kdyKde(`${p.id}-od`, p.od)} – ${kdyKde(`${p.id}-do`, p.do)}`])
   return <div class="tisk">
     <h1>Vyúčtování pracovní cesty</h1>
     {c.cislo && <p class="cislo-prikazu">Cestovní příkaz č. <strong>{c.cislo}</strong></p>}
     <table><tbody><tr><th>Zaměstnanec</th><td>{c.jmeno}</td><th>Účel</th><td>{c.ucel}</td></tr>{c.zahranicni && <tr><th>Cílový stát</th><td colSpan={3}>{nazev(c.cilStat)}</td></tr>}{c.zahranicni && c.kapesne.schvaleno && <tr><th>Kapesné schválil</th><td colSpan={3}>{c.kapesne.schvalil}</td></tr>}</tbody></table>
-    <h2>Průběh cesty</h2><table><tbody>{trasa.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
+    <h2>Průběh cesty</h2><table><tbody>{trasa.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody></table>{mistni && <p class="napoveda">Časy jsou v českém čase, v závorce je místní.</p>}
     <h2>Stravné po dnech</h2><table><tbody>{v.dny.flatMap(d => duvody(d, nazev, v).map((x, i) => <tr><td>{i ? '' : datum(d.den.datum)}</td><td>{x.text}<br /><Vypocet x={x.vypocet} /></td><td class="p">{x.castka}</td></tr>))}</tbody></table>
     <p class="napoveda">Podle: {[...new Set(v.dny.flatMap(d => duvody(d, nazev, v).map(x => x.predpis)).filter(Boolean))].join('; ')}</p>
     <h2>Stravné celkem</h2><CelkemStravne v={v} />

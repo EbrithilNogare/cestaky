@@ -106,7 +106,7 @@ export function Nastaveni({ stav, uprav, children }: { children?: ComponentChild
       <li>Dva dny přes Nový rok počítané dohromady: platí sazba dne odjezdu.</li>
       <li>Den v ČR i v zahraničí: jídlo krátí jen stravné té části dne, kde bylo poskytnuto.</li>
       <li>Let se počítá státu, kde letadlo přistane. Poslední let do ČR státu, odkud odletělo.</li>
-      <li>Všechny časy jsou v českém čase.</li>
+      <li>Místní časy v zahraničí se převádějí na český čas a dny se dělí podle české půlnoci.</li>
       <li>Stejně dlouhý pobyt ve dvou státech: předvyplní se cílový stát, volbu lze změnit u jídel.</li>
       <li>Snídaně v ceně hotelu, který platí zaměstnavatel, je bezplatné jídlo.</li>
     </ul></Sekce>

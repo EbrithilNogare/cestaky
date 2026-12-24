@@ -6,6 +6,8 @@ import { platiDo, slouci } from '../vypocet/vyhlaska'
 import { dalsiDen, seznamStatu } from '../vypocet/sazby'
 import { STAVY, type Cesta, type StavCesty } from '../vypocet/typy'
 import { dopocitej } from '../vypocet/dopocet'
+import { navaz } from '../vypocet/navaznost'
+import { pasmaCesty, srovnejPasma } from '../vypocet/pasma'
 import { odpovida, prehledXlsx } from '../uloziste/prehled'
 import { Formular } from './Formular'
 import { Nastaveni, chybyFirmy } from './Nastaveni'
@@ -16,7 +18,7 @@ import { Odkaz, Porovnani } from './Odkaz'
 import { Rezim } from './Rezim'
 import { PrehledKapesneho } from './PrehledKapesneho'
 import { Tisk, Vysledek, vyplataText } from './Vysledek'
-import { Sekce, Text, Vyber, Zpravy, datum } from './prvky'
+import { Sekce, Text, VRadku, Vyber, Zpravy, datum } from './prvky'
 
 type Kde = { co: 'seznam' } | { co: 'nastaveni' } | { co: 'kapesne' } | { co: 'hlaseni' } | { co: 'cesta'; id: string }
 const start = nacti()
@@ -114,7 +116,7 @@ export function App() {
         {stav.cesty.length === 0 ? <p class="prazdno">Zatím tu nic není. Založte první cestu.</p> : <>
           <div class="hledani"><Text popis="Hledat" placeholder="jméno, číslo příkazu, cíl" hodnota={hledat} zmena={setHledat} />
             <Vyber popis="Stav" hodnota={filtr || 'vse'} zmena={v => setFiltr(v === 'vse' ? '' : v as StavCesty)} moznosti={[['vse', `Všechny (${nalezene.length})`], ...Object.entries(STAVY).map(([k, t]) => [k, `${t} (${nalezene.filter(x => x.stav === k).length})`] as [string, string])]} />
-            <button type="button" disabled={!zobrazene.length} onClick={exportuj}>Export do Excelu ({zobrazene.length})</button></div>
+            <VRadku><button type="button" disabled={!zobrazene.length} onClick={exportuj}>Export do Excelu ({zobrazene.length})</button></VRadku></div>
           {!zobrazene.length ? <p class="prazdno">Nic neodpovídá hledání nebo zvolenému stavu.</p> : <ul>{zobrazene.map(x => {
             const r = vysledky.get(x.id), hotovo = r && !r.zpravy.some((z: any) => z.chyba)
             return <li key={x.id}><button type="button" class="otevrit" onClick={() => setKde({ co: 'cesta', id: x.id })}>
@@ -128,7 +130,7 @@ export function App() {
       {c && v && <Zpravy.Provider value={v.zpravy}><div class="pracovni">
         <div><h1>{c.cil.misto ? `Cesta: ${c.cil.misto}` : 'Nová cesta'}</h1>{c.cislo && <p class="uvod">Cestovní příkaz č. {c.cislo}</p>}
           <Formular key={c.id} c={c} v={v} n={stav.nastaveni} staty={staty} listky={listky} sazby={sazby} vlozListky={l => uprav(s => { Object.assign(s.listky, l) })}
-            uprav={f => uprav(s => { const x = s.cesty.find(y => y.id === c.id); if (x) { f(x); dopocitej(x, s.nastaveni); x.upraveno = new Date().toISOString() } })} /></div>
+            uprav={f => uprav(s => { const x = s.cesty.find(y => y.id === c.id); if (x) { const pred = pasmaCesty(x, true); f(x); for (const k of srovnejPasma(pred, x)) navaz(x, k, s.nastaveni); dopocitej(x, s.nastaveni); x.upraveno = new Date().toISOString() } })} /></div>
         <aside id="vysledek"><Porovnani c={c} v={v} /><Vysledek v={v} nazev={nazev} />
           <Vyber popis="Stav cesty" hodnota={c.stav} zmena={x => nastavStav(c.id, x)} moznosti={Object.entries(STAVY)} />
           <button type="button" class="primarni" disabled={v.zpravy.some(z => z.chyba)} onClick={() => print()}>Vytisknout nebo uložit PDF</button>
