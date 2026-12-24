@@ -8,7 +8,9 @@ import type { Cesta } from '../vypocet/typy'
 import { Formular } from './Formular'
 import { Nastaveni, chybyFirmy } from './Nastaveni'
 import { prazdneHlaseni } from '../uloziste/hlaseni'
+import { jeOdkaz, prectiOdkaz, zkratka } from '../uloziste/odkaz'
 import { NahlasitChybu } from './Hlaseni'
+import { Odkaz } from './Odkaz'
 import { PrehledKapesneho } from './PrehledKapesneho'
 import { Tisk, Vysledek, vyplataText } from './Vysledek'
 import { Zpravy, datum } from './prvky'
@@ -57,6 +59,27 @@ export function App() {
   const nezalohovano = stav.cesty.some(x => x.upraveno > stav.zaloha) && Date.now() - (stav.zaloha ? Date.parse(stav.zaloha) : 0) > 7 * 864e5
   const konec = platiDo(sazby), dochazi = new Date().toISOString().slice(0, 10) >= dalsiDen(konec, -31)
   const pridej = (x: Cesta) => { uprav(s => { s.cesty.unshift(x) }); setKde({ co: 'cesta', id: x.id }) }
+  const aktualni = useRef(stav)
+  aktualni.current = stav
+  useEffect(() => {
+    const otevri = async () => {
+      const hash = location.hash
+      if (!jeOdkaz(hash)) return
+      // Adresa se vyčistí, aby obnovení stránky nepřepsalo pozdější úpravy.
+      history.replaceState(null, '', location.pathname + location.search)
+      const x = await prectiOdkaz(hash)
+      if (!x) { setZprava('Odkaz na cestu je neúplný nebo poškozený. Požádejte o nový a zkopírujte ho celý.'); return }
+      const mam = aktualni.current.cesty.find(y => y.id === x.id), stejna = mam && zkratka(mam) === zkratka(x)
+      const nahradit = mam && !stejna && confirm(`Cestu ${x.cil.misto || 'bez cíle'} už tu máte, ale v odkazu je jiná verze.\n\nNahradit vaši verzi verzí z odkazu? Nejde to vrátit.`)
+      if (!mam) uprav(s => { s.cesty.unshift(x) })
+      else if (nahradit) uprav(s => { s.cesty = s.cesty.map(y => y.id === x.id ? x : y) })
+      setKde({ co: 'cesta', id: x.id })
+      setZprava(!mam || nahradit ? 'Cesta z odkazu je otevřená a uložená v tomto prohlížeči. Počítá se podle vašeho nastavení.' : stejna ? '' : 'Zůstala vaše verze cesty, odkaz nic nezměnil.')
+    }
+    otevri()
+    addEventListener('hashchange', otevri)
+    return () => removeEventListener('hashchange', otevri)
+  }, [])
   const firemniChyby = chybyFirmy(stav).length > 0
 
   return <>
@@ -94,7 +117,8 @@ export function App() {
           <Formular key={c.id} c={c} v={v} n={stav.nastaveni} staty={staty} listky={listky} sazby={sazby} vlozListky={l => uprav(s => { Object.assign(s.listky, l) })}
             uprav={f => uprav(s => { const x = s.cesty.find(y => y.id === c.id); if (x) { f(x); x.upraveno = new Date().toISOString() } })} /></div>
         <aside id="vysledek"><Vysledek v={v} nazev={nazev} />
-          <button type="button" class="primarni" disabled={v.zpravy.some(z => z.chyba)} onClick={() => print()}>Vytisknout nebo uložit PDF</button></aside>
+          <button type="button" class="primarni" disabled={v.zpravy.some(z => z.chyba)} onClick={() => print()}>Vytisknout nebo uložit PDF</button>
+          <Odkaz c={c} zbyva={v.zpravy.filter(z => z.chyba).length} /></aside>
         <button type="button" class="lista" onClick={() => document.getElementById('vysledek')?.scrollIntoView()}>{v.zpravy.some(z => z.chyba) ? <span>Zbývá doplnit nebo opravit: {v.zpravy.filter(z => z.chyba).length}</span> : <><span>Výsledek</span><strong>{vyplataText(v)}</strong></>}</button>
       </div><Tisk c={c} v={v} n={stav.nastaveni} nazev={nazev} /></Zpravy.Provider>}
       {kde.co === 'cesta' && !c && <p class="prazdno">Tahle cesta už neexistuje.</p>}

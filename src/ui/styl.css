@@ -41,6 +41,7 @@ table { width: 100%; border-collapse: collapse } th, td { text-align: left; padd
 .procento { display: grid; gap: .5rem; min-width: 0 } .prehled .vlastni { background: var(--hl2); padding-right: .6rem } .prehled .vlastni label { display: flex; align-items: center; justify-content: flex-end; gap: .3rem } .prehled .vlastni input { width: 4.2rem; min-height: 2.2rem; padding: .2rem .4rem; text-align: right }
 .prehled td, .prehled thead th:not(:first-child) { padding-left: .6rem } .prehled tbody tr:hover { background: var(--hl2) }
 .nadlimit, input.nadlimit { color: var(--chyba); font-weight: 700 } input.nadlimit:not([type=checkbox]) { border: 2px solid var(--chyba); background: var(--chyba2) } .souhlas { grid-column: 1 / -1; display: grid; gap: .4rem; justify-items: start } .nad { color: var(--chyba); background: var(--chyba2); border-radius: 6px; padding: .6rem .8rem; font-size: .95rem }
+.odkaz-cesty { display: grid; gap: .5rem } .odkaz-cesty [role=status]:empty { display: none } .odkaz-cesty [role=status] { display: grid; gap: .5rem }
 .vypocet { display: block; font-size: .9rem; font-variant-numeric: tabular-nums } .kurz { font-weight: 600; font-size: .95rem }
 .doplneno, .predvyplneno, .doplnit { color: var(--doplneno) } .predvyplneno { font-size: .85rem }
 ::placeholder { color: var(--prazdne); opacity: 1 } .navrh::placeholder { color: var(--doplneno) } .prazdne:not(:focus) { color: var(--prazdne) } .prazdne option, .prazdne optgroup, .doplneno option, .doplneno optgroup { color: var(--text) }
