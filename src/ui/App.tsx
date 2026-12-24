@@ -13,6 +13,7 @@ import { prazdneHlaseni } from '../uloziste/hlaseni'
 import { jeOdkaz, prectiOdkaz, zkratka } from '../uloziste/odkaz'
 import { NahlasitChybu } from './Hlaseni'
 import { Odkaz, Porovnani } from './Odkaz'
+import { Rezim } from './Rezim'
 import { PrehledKapesneho } from './PrehledKapesneho'
 import { Tisk, Vysledek, vyplataText } from './Vysledek'
 import { Sekce, Text, Vyber, Zpravy, datum } from './prvky'
@@ -93,7 +94,7 @@ export function App() {
       <nav><button type="button" aria-current={kde.co === 'seznam' ? 'page' : undefined} onClick={() => setKde({ co: 'seznam' })}>Moje cesty</button>
         <button type="button" aria-current={kde.co === 'kapesne' ? 'page' : undefined} onClick={() => setKde({ co: 'kapesne' })}>Kapesné</button>
         <button type="button" aria-current={kde.co === 'nastaveni' ? 'page' : undefined} onClick={() => setKde({ co: 'nastaveni' })}>Nastavení</button>
-        <button type="button" aria-current={kde.co === 'hlaseni' ? 'page' : undefined} onClick={() => setKde({ co: 'hlaseni' })}>Nahlásit chybu</button></nav></header>
+        <button type="button" aria-current={kde.co === 'hlaseni' ? 'page' : undefined} onClick={() => setKde({ co: 'hlaseni' })}>Nahlásit chybu</button><Rezim /></nav></header>
     {!ulozeno && <p class="pruh chyba" role="alert">Prohlížeč data neuložil. Stáhněte si zálohu, jinak o změny po zavření přijdete. <button type="button" onClick={zalohuj}>Stáhnout zálohu</button></p>}
     {zprava && <p class="pruh" role="status">{zprava} <button type="button" onClick={() => setZprava('')}>Zavřít</button></p>}
     {dochazi && kde.co !== 'cesta' && <p class="pruh">Sazby v aplikaci platí do {datum(konec)}. Jakmile vyjde nová vyhláška, přidejte ji. {kde.co !== 'nastaveni' && <button type="button" onClick={() => setKde({ co: 'nastaveni' })}>Přidat vyhlášku</button>}</p>}

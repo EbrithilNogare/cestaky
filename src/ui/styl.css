@@ -14,7 +14,7 @@ button:hover, .tlacitko:hover { background: var(--hl2) } button:disabled { opaci
 a { color: var(--hl) }
 .hlavicka { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .6rem max(1rem, calc((100vw - 1280px) / 2)); background: var(--hlava); color: #fff }
 .hlavicka button { border-color: transparent; background: none; color: #fff } .hlavicka button:hover, .hlavicka [aria-current] { background: var(--hlava2) } .hlavicka :focus-visible { outline-color: #fff } .znacka { font-size: 1.25rem; font-weight: 700 }
-.hlavicka nav { display: flex; flex-wrap: wrap }
+.hlavicka nav { display: flex; flex-wrap: wrap; align-items: center } .hlavicka .rezim { min-height: 2.25rem; width: 2.25rem; padding: 0; margin-left: .25rem; opacity: .75 } .hlavicka .rezim:hover { opacity: 1 }
 main { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1rem 4rem }
 .pruh { padding: .6rem 1rem; background: var(--pozor2); color: var(--pozor); text-align: center } .pruh.chyba { background: var(--chyba2); color: var(--chyba) }
 .pracovni { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 1.5rem; align-items: start }
@@ -53,9 +53,9 @@ table { width: 100%; border-collapse: collapse } th, td { text-align: left; padd
 @media (max-width: 960px) { .pracovni { grid-template-columns: minmax(0, 1fr) } aside { position: static; max-height: none } .lista { display: flex; justify-content: space-between; gap: 1rem; position: fixed; inset: auto 0 0; z-index: 1; border-radius: 0; border: 0; min-height: 3.25rem; padding: .5rem 1rem; background: var(--lista2); color: #fff } .lista:hover { background: var(--lista) } main:has(.pracovni) { padding-bottom: 5rem } }
 @media (max-width: 760px) { .hledani { grid-template-columns: minmax(0, 1fr) } .seznam li { flex-wrap: wrap } .otevrit { flex-basis: 100% } }
 @media (max-width: 560px) { .jidla { font-size: .88rem } .jidla th, .jidla td { padding-right: .25rem } .jidla td select { min-width: 0; width: 6.2rem; padding: .3rem; font-size: .85rem } main { padding: 1rem .6rem 3rem } .sekce, aside { padding: 1rem .8rem } .seznam li { flex-wrap: wrap } .otevrit { flex-basis: 100% } .hlavicka { flex-wrap: wrap } }
-@media screen and (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --pozadi: #161618; --list: #202023; --text: #ececee; --tlum: #a4a4ab; --cara: #34343a; --pole: #5c5c66; --hl: #8fb4ff; --hl2: #26314a; --chyba: #ff9a94; --chyba2: #42211f; --doplneno: #8fb4ff; --prazdne: #7f7f89; --pozor: #f0cf86; --pozor2: #38301c; --vstup: #18181a; --lista: #3b6fd8; --lista2: #2f5cb8; --hlava: #202023; --hlava2: #34343a; --stin: #000a }
-  .hlavicka { border-bottom: 1px solid var(--cara) } .sekce, aside, .seznam ul { border: 1px solid #2c2c30 }
+@media screen {
+  :root[data-rezim=dark] { color-scheme: dark; --pozadi: #161618; --list: #202023; --text: #ececee; --tlum: #a4a4ab; --cara: #34343a; --pole: #5c5c66; --hl: #8fb4ff; --hl2: #26314a; --chyba: #ff9a94; --chyba2: #42211f; --doplneno: #8fb4ff; --prazdne: #7f7f89; --pozor: #f0cf86; --pozor2: #38301c; --vstup: #18181a; --lista: #3b6fd8; --lista2: #2f5cb8; --hlava: #202023; --hlava2: #34343a; --stin: #000a }
+  [data-rezim=dark] .hlavicka { border-bottom: 1px solid var(--cara) } [data-rezim=dark] :is(.sekce, aside, .seznam ul) { border: 1px solid #2c2c30 }
 }
 @media print {
   @page { size: A4; margin: 14mm } :root { font-size: 10.5pt; background: #fff } .hlavicka, .pruh, .pracovni, .seznam, .nastaveni { display: none } main { padding: 0; max-width: none }
