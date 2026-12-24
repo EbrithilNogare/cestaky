@@ -15,7 +15,7 @@ import { NahlasitChybu } from './Hlaseni'
 import { Odkaz, Porovnani } from './Odkaz'
 import { PrehledKapesneho } from './PrehledKapesneho'
 import { Tisk, Vysledek, vyplataText } from './Vysledek'
-import { Text, Vyber, Zpravy, datum } from './prvky'
+import { Sekce, Text, Vyber, Zpravy, datum } from './prvky'
 
 type Kde = { co: 'seznam' } | { co: 'nastaveni' } | { co: 'kapesne' } | { co: 'hlaseni' } | { co: 'cesta'; id: string }
 const start = nacti()
@@ -31,7 +31,7 @@ export function App() {
   const [hlaseni, setHlaseni] = useState(prazdneHlaseni)
   const [hledat, setHledat] = useState(''), [filtr, setFiltr] = useState<StavCesty | ''>('')
   const [ulozeno, setUlozeno] = useState(true)
-  const [zprava, setZprava] = useState(start.poskozeno ? 'Uložená data se nepodařilo přečíst. Odložili jsme je stranou, obnovte prosím poslední zálohu.' : '')
+  const [zprava, setZprava] = useState(start.poskozeno ? 'Uložená data se nepodařilo přečíst. Odložili jsme je stranou, obnovte prosím poslední zálohu v Nastavení.' : '')
   const zvenku = useRef(true)
   useEffect(() => { if (zvenku.current) { zvenku.current = false; return } setUlozeno(uloz(stav)) }, [stav])
   useEffect(() => sleduj(s => { zvenku.current = true; setStav(s) }), [])
@@ -53,13 +53,13 @@ export function App() {
   const obnov = async (f?: File) => {
     if (!f) return
     const s = precti(await f.text())
-    if (!s) { setZprava('Soubor není záloha této aplikace. Nic se nezměnilo.'); return }
+    if (!s) { setZprava('Soubor není záloha této aplikace. Nic se nezměnilo.'); scrollTo(0, 0); return }
     const zruseno = stav.cesty.length > 0 && !confirm(`Záloha obsahuje cesty: ${s.cesty.length}. Přidají se k současným a cesty se stejným označením se nahradí verzí ze zálohy.\n\nPokračovat?`)
     if (zruseno) return
     setStav(a => ({ ...s, cesty: [...s.cesty, ...a.cesty.filter(x => !s.cesty.some(y => y.id === x.id))], listky: { ...a.listky, ...s.listky }, sazby: sazbyZeZalohy(a, s) }))
     setZprava(`Obnoveno, cest v záloze: ${s.cesty.length}.`)
+    scrollTo(0, 0)
   }
-  const nezalohovano = stav.cesty.some(x => x.upraveno > stav.zaloha) && Date.now() - (stav.zaloha ? Date.parse(stav.zaloha) : 0) > 7 * 864e5
   const konec = platiDo(sazby), dochazi = new Date().toISOString().slice(0, 10) >= dalsiDen(konec, -31)
   const nastavStav = (id: string, v: string) => uprav(s => { const x = s.cesty.find(y => y.id === id); if (x) { x.stav = v as StavCesty; x.upraveno = new Date().toISOString() } })
   const nalezene = stav.cesty.filter(x => odpovida(x, nazev(x.cilStat), hledat)), zobrazene = nalezene.filter(x => !filtr || x.stav === filtr)
@@ -101,10 +101,16 @@ export function App() {
     <main>
       {kde.co === 'kapesne' && <PrehledKapesneho sazby={sazby} />}
       {kde.co === 'hlaseni' && <NahlasitChybu h={hlaseni} zmena={setHlaseni} />}
-      {kde.co === 'nastaveni' && <Nastaveni stav={stav} uprav={uprav} />}
+      {kde.co === 'nastaveni' && <Nastaveni stav={stav} uprav={uprav}>
+        <Sekce nadpis="Záloha" popis="Hodí se při přechodu na jiný počítač nebo prohlížeč. Obsahuje všechny cesty, nastavení i přidané vyhlášky.">
+          <p class="uvod">Data jsou jen v tomto prohlížeči. {chraneno && 'Prohlížeč je sám nesmaže, ale vymazáním'}{chraneno === false && 'Prohlížeč trvalé uložení zatím nepovolil, při nedostatku místa je může smazat. Také vymazáním'}{chraneno == null && 'Vymazáním'} dat prohlížeče o ně můžete přijít.{stav.zaloha && ` Poslední záloha: ${datum(stav.zaloha.slice(0, 10))}.`}</p>
+          <div class="tlacitka"><button type="button" onClick={zalohuj}>Stáhnout zálohu</button>
+            <label class="tlacitko">Obnovit ze zálohy<input type="file" accept=".json,application/json" onChange={e => { obnov(e.currentTarget.files?.[0]); e.currentTarget.value = '' }} /></label></div>
+        </Sekce>
+      </Nastaveni>}
       {kde.co === 'seznam' && <div class="seznam">
         <div class="nadpis"><h1>Moje cesty</h1><button type="button" class="primarni" onClick={() => pridej(novaCesta(stav.nastaveni))}>Nová cesta</button></div>
-        {stav.cesty.length === 0 ? <p class="prazdno">Zatím tu nic není. Založte první cestu, nebo obnovte data ze zálohy.</p> : <>
+        {stav.cesty.length === 0 ? <p class="prazdno">Zatím tu nic není. Založte první cestu.</p> : <>
           <div class="hledani"><Text popis="Hledat" placeholder="jméno, číslo příkazu, cíl" hodnota={hledat} zmena={setHledat} />
             <Vyber popis="Stav" hodnota={filtr || 'vse'} zmena={v => setFiltr(v === 'vse' ? '' : v as StavCesty)} moznosti={[['vse', `Všechny (${nalezene.length})`], ...Object.entries(STAVY).map(([k, t]) => [k, `${t} (${nalezene.filter(x => x.stav === k).length})`] as [string, string])]} />
             <button type="button" disabled={!zobrazene.length} onClick={exportuj}>Export do Excelu ({zobrazene.length})</button></div>
@@ -117,10 +123,6 @@ export function App() {
               <button type="button" onClick={() => pridej(kopieCesty(x))}>Kopie</button>
               <button type="button" class="odebrat" onClick={() => { if (confirm(`Smazat cestu ${x.cil.misto || 'bez cíle'}? Nejde to vrátit.`)) uprav(s => { s.cesty = s.cesty.filter(y => y.id !== x.id) }) }}>Smazat</button></li>
           })}</ul>}</>}
-        <section class="zaloha"><h2>Záloha</h2>
-          <p class={nezalohovano ? 'overit' : 'uvod'}>{nezalohovano ? 'Máte nezálohované změny. ' : ''}Data jsou jen v tomto prohlížeči. {chraneno && 'Prohlížeč je sám nesmaže, ale vymazáním'}{chraneno === false && 'Prohlížeč trvalé uložení zatím nepovolil, při nedostatku místa je může smazat. Také vymazáním'}{chraneno == null && 'Vymazáním'} dat prohlížeče o ně můžete přijít.{stav.zaloha && ` Poslední záloha: ${datum(stav.zaloha.slice(0, 10))}.`}</p>
-          <div class="tlacitka"><button type="button" onClick={zalohuj}>Stáhnout zálohu</button>
-            <label class="tlacitko">Obnovit ze zálohy<input type="file" accept=".json,application/json" onChange={e => { obnov(e.currentTarget.files?.[0]); e.currentTarget.value = '' }} /></label></div></section>
       </div>}
       {c && v && <Zpravy.Provider value={v.zpravy}><div class="pracovni">
         <div><h1>{c.cil.misto ? `Cesta: ${c.cil.misto}` : 'Nová cesta'}</h1>{c.cislo && <p class="uvod">Cestovní příkaz č. {c.cislo}</p>}

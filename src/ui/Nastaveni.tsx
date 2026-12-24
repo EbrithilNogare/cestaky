@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
 import { novaFirma, platneSazby, stahni, type Stav } from '../uloziste/uloziste'
 import { odeberPosledni, platiDo, posledniPridane, slouci } from '../vypocet/vyhlaska'
@@ -28,7 +29,7 @@ export function chybyFirmy(s: Stav): string[] {
   return r
 }
 
-export function Nastaveni({ stav, uprav }: { stav: Stav; uprav: (f: (s: Stav) => void) => void }) {
+export function Nastaveni({ stav, uprav, children }: { children?: ComponentChildren; stav: Stav; uprav: (f: (s: Stav) => void) => void }) {
   const n = stav.nastaveni, sazby = platneSazby(stav), verejna = n.sfera === 'verejna'
   const z = (f: (n: N) => void) => uprav(s => f(s.nastaveni))
   const [zprava, setZprava] = useState('')
@@ -109,6 +110,7 @@ export function Nastaveni({ stav, uprav }: { stav: Stav; uprav: (f: (s: Stav) =>
       <li>Stejně dlouhý pobyt ve dvou státech: předvyplní se cílový stát, volbu lze změnit u jídel.</li>
       <li>Snídaně v ceně hotelu, který platí zaměstnavatel, je bezplatné jídlo.</li>
     </ul></Sekce>
+    {children}
   </div>
 }
 
