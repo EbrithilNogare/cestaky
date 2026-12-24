@@ -14,7 +14,7 @@ button:hover, .tlacitko:hover { background: var(--hl2) } button:disabled { opaci
 a { color: var(--hl) }
 .hlavicka { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .6rem max(1rem, calc((100vw - 1280px) / 2)); background: var(--hl); color: #fff }
 .hlavicka button { border-color: transparent; background: none; color: #fff } .hlavicka button:hover, .hlavicka [aria-current] { background: #08465d } .hlavicka :focus-visible { outline-color: #fff } .znacka { font-size: 1.25rem; font-weight: 700 }
-.hlavicka nav { display: flex }
+.hlavicka nav { display: flex; flex-wrap: wrap }
 main { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1rem 4rem }
 .pruh { padding: .6rem 1rem; background: var(--pozor2); color: var(--pozor); text-align: center } .pruh.chyba { background: var(--chyba2); color: var(--chyba) }
 .pracovni { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 1.5rem; align-items: start }

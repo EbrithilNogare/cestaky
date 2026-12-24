@@ -5,6 +5,7 @@
 Výpočet cestovních náhrad pro roky 2026 a 2027. Aplikace je jediný soubor `cestaky.html`: otevřete ho v prohlížeči, nic se neinstaluje a data zůstávají ve vašem počítači.
 
 - **Soukromí.** Zadané cesty se nikam neodesílají, ani z online verze. Online verze a stažený soubor mají každý vlastní úložiště, data mezi nimi přenesete zálohou.
+- **Hlášení chyb.** Stránka Nahlásit chybu pošle napsaný text přes službu Web3Forms na e-mail správce. Cesty se nepřikládají.
 - **Trvalé uložení.** Po založení první cesty aplikace požádá prohlížeč, aby data sám nemazal. Výsledek ukáže v části Záloha. Před ručním vymazáním dat prohlížeče to nechrání.
 - **Zálohujte.** Data jsou vázaná na prohlížeč a umístění souboru. Před přesunutím souboru nebo změnou prohlížeče stáhněte zálohu v části Moje cesty.
 - **Nové sazby:** v Nastavení, část Nová vyhláška, vložte zkopírovaný text vyhlášky. Přidají se jako další období, stará zůstanou.

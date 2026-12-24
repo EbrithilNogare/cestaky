@@ -7,11 +7,13 @@ import { dalsiDen, seznamStatu } from '../vypocet/sazby'
 import type { Cesta } from '../vypocet/typy'
 import { Formular } from './Formular'
 import { Nastaveni, chybyFirmy } from './Nastaveni'
+import { prazdneHlaseni } from '../uloziste/hlaseni'
+import { NahlasitChybu } from './Hlaseni'
 import { PrehledKapesneho } from './PrehledKapesneho'
 import { Tisk, Vysledek, vyplataText } from './Vysledek'
 import { Zpravy, datum } from './prvky'
 
-type Kde = { co: 'seznam' } | { co: 'nastaveni' } | { co: 'kapesne' } | { co: 'cesta'; id: string }
+type Kde = { co: 'seznam' } | { co: 'nastaveni' } | { co: 'kapesne' } | { co: 'hlaseni' } | { co: 'cesta'; id: string }
 const start = nacti()
 /** Obnova zálohy nesmí smazat sazby nahrané později. */
 function sazbyZeZalohy(a: Stav, s: Stav) {
@@ -22,6 +24,7 @@ function sazbyZeZalohy(a: Stav, s: Stav) {
 export function App() {
   const [stav, setStav] = useState(start.stav)
   const [kde, setKde] = useState<Kde>({ co: 'seznam' })
+  const [hlaseni, setHlaseni] = useState(prazdneHlaseni)
   const [ulozeno, setUlozeno] = useState(true)
   const [zprava, setZprava] = useState(start.poskozeno ? 'Uložená data se nepodařilo přečíst. Odložili jsme je stranou, obnovte prosím poslední zálohu.' : '')
   const zvenku = useRef(true)
@@ -60,13 +63,15 @@ export function App() {
     <header class="hlavicka"><button type="button" class="znacka" onClick={() => setKde({ co: 'seznam' })}>Cesťáky</button>
       <nav><button type="button" aria-current={kde.co === 'seznam' ? 'page' : undefined} onClick={() => setKde({ co: 'seznam' })}>Moje cesty</button>
         <button type="button" aria-current={kde.co === 'kapesne' ? 'page' : undefined} onClick={() => setKde({ co: 'kapesne' })}>Kapesné</button>
-        <button type="button" aria-current={kde.co === 'nastaveni' ? 'page' : undefined} onClick={() => setKde({ co: 'nastaveni' })}>Nastavení</button></nav></header>
+        <button type="button" aria-current={kde.co === 'nastaveni' ? 'page' : undefined} onClick={() => setKde({ co: 'nastaveni' })}>Nastavení</button>
+        <button type="button" aria-current={kde.co === 'hlaseni' ? 'page' : undefined} onClick={() => setKde({ co: 'hlaseni' })}>Nahlásit chybu</button></nav></header>
     {!ulozeno && <p class="pruh chyba" role="alert">Prohlížeč data neuložil. Stáhněte si zálohu, jinak o změny po zavření přijdete. <button type="button" onClick={zalohuj}>Stáhnout zálohu</button></p>}
     {zprava && <p class="pruh" role="status">{zprava} <button type="button" onClick={() => setZprava('')}>Zavřít</button></p>}
     {dochazi && kde.co !== 'cesta' && <p class="pruh">Sazby v aplikaci platí do {datum(konec)}. Jakmile vyjde nová vyhláška, přidejte ji. {kde.co !== 'nastaveni' && <button type="button" onClick={() => setKde({ co: 'nastaveni' })}>Přidat vyhlášku</button>}</p>}
     {firemniChyby && kde.co !== 'nastaveni' && <p class="pruh chyba" role="alert">Firemní sazby v nastavení obsahují chybu, výsledky nemusí být správné. <button type="button" onClick={() => setKde({ co: 'nastaveni' })}>Opravit</button></p>}
     <main>
       {kde.co === 'kapesne' && <PrehledKapesneho sazby={sazby} />}
+      {kde.co === 'hlaseni' && <NahlasitChybu h={hlaseni} zmena={setHlaseni} />}
       {kde.co === 'nastaveni' && <Nastaveni stav={stav} uprav={uprav} />}
       {kde.co === 'seznam' && <div class="seznam">
         <div class="nadpis"><h1>Moje cesty</h1><button type="button" class="primarni" onClick={() => pridej(novaCesta(stav.nastaveni))}>Nová cesta</button></div>
