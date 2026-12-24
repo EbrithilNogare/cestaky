@@ -1,0 +1,25 @@
+import type { Cesta, Nastaveni } from './typy'
+import { dalsiDen } from './sazby'
+import { minuty } from './useky'
+
+const DEN = /^\d{4}-\d\d-\d\d$/
+/** Noci od příjezdu do cíle po odjezd zpět. Noci uvnitř přerušení hradí zaměstnanec. */
+export function pocetNoci(c: Cesta, n: Nastaveni): number | null {
+  const od = c.cil.cas.d || c.start.cas.d, konec = c.zpet.cas.d || c.konec.cas.d
+  if (!DEN.test(od) || !DEN.test(konec) || konec < od) return null
+  const volno = n.hotelPriPreruseni ? [] : c.preruseni.map(p => [minuty(p.od), minuty(p.do)])
+  let r = 0
+  for (let d = dalsiDen(od), i = 0; d <= konec && i < 999; d = dalsiDen(d), i++) {
+    const pulnoc = minuty({ d, t: '00:00' })!
+    if (!volno.some(([a, b]) => a !== null && b !== null && a <= pulnoc && pulnoc <= b)) r++
+  }
+  return r
+}
+/** Obnoví údaje, které doplnila aplikace. Co uživatel zadal nebo potvrdil, se nemění. */
+export function dopocitej(c: Cesta, n: Nastaveni) {
+  const [tam, zpet] = c.auto.jizdy
+  if (c.auto.jizdy.length === 2 && zpet.kmAuto) { zpet.km = tam.km; zpet.kmZahr = tam.kmZahr }
+  const hotely = c.vydaje.filter(v => v.druh === 'ubytovani'), celkem = pocetNoci(c, n)
+  let zbyva = (celkem ?? 0) - hotely.filter(v => !v.nociAuto).reduce((s, v) => s + (/^\d+$/.test(v.noci.trim()) ? +v.noci : 0), 0)
+  for (const v of hotely) if (v.nociAuto) { v.noci = zbyva > 0 ? String(zbyva) : ''; zbyva = 0 }
+}

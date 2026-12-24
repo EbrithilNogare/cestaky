@@ -11,11 +11,11 @@ export const VYCHOZI_NASTAVENI: Nastaveni = {
 /** Kopie nepřebírá číslo příkazu, schválení ani ruční kurzy, patří k původní cestě. */
 export function kopieCesty(c: Cesta): Cesta {
   const n = novaCesta(VYCHOZI_NASTAVENI)
-  return { ...structuredClone(c), id: noveId(), upraveno: n.upraveno, cislo: '', kapesne: n.kapesne, kurzy: {}, vydaje: structuredClone(c.vydaje).map(v => ({ ...v, souhlas: false, souhlasil: '' })) }
+  return { ...structuredClone(c), id: noveId(), upraveno: n.upraveno, stav: 'nova', prislo: '', cislo: '', kapesne: n.kapesne, kurzy: {}, vydaje: structuredClone(c.vydaje).map(v => ({ ...v, souhlas: false, souhlasil: '' })) }
 }
 export function novaCesta(n: Nastaveni): Cesta {
   return {
-    id: noveId(), cislo: '', jmeno: n.jmeno, ucel: VYCHOZI_UCEL, zahranicni: false, dopravaTam: 'auto', dopravaZpet: 'auto',
+    id: noveId(), stav: 'nova', prislo: '', cislo: '', jmeno: n.jmeno, ucel: VYCHOZI_UCEL, zahranicni: false, dopravaTam: 'auto', dopravaZpet: 'auto',
     start: { misto: '', cas: bezCasu() }, cil: { misto: '', cas: bezCasu() }, cilStat: '', zpet: { misto: '', cas: bezCasu() }, konec: { misto: '', cas: bezCasu() },
     hraniceTam: [novaHranice('', true)], hraniceZpet: [novaHranice(CZ, true)], letyTam: [novyLet()], letyZpet: [novyLet(CZ)],
     preruseni: [], jidla: {}, statDne: {}, vydaje: [],

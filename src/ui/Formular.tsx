@@ -11,7 +11,8 @@ import { PROCENTA_KAPESNEHO } from '../vypocet/typy'
 import { NULA, naCislo } from '../vypocet/zlomek'
 import { OBLASTI, limitUbytovani, menaLimitu, oblast } from '../vypocet/ubytovani'
 import type { Auto, Cas, Cesta, Oblast, Doprava, DruhVydaje, Nastaveni, Palivo } from '../vypocet/typy'
-import { Datum, DatumCas, Hlasky, Odebrat, Prepinac, Sekce, Stat, Text, Vyber, Zaskrtni, datum, denTydne, hodiny, penize } from './prvky'
+import { Mena, Stat } from './Naseptavac'
+import { Datum, DatumCas, Hlasky, Odebrat, Prepinac, Sekce, Text, Vyber, Zaskrtni, datum, denTydne, hodiny, penize } from './prvky'
 
 type Uprav = (f: (c: Cesta) => void) => void
 type Staty = { id: string; nazev: string }[]
@@ -37,7 +38,10 @@ function Trasa({ smer, c, uprav, n, staty }: P & { smer: 'tam' | 'zpet' }) {
         <Hlasky pole={`let-${l.id}`} />
       </div>
     })}
-      <button type="button" onClick={() => uprav(c => { const x = novyLet(), j = smer === 'tam' ? c[k].length : c[k].length - 1; c[k].splice(j, 0, x); navaz(c, j ? `${c[k][j - 1].id}-prilet` : 'zpet', n) })}>Přidat přestup</button>
+      <div class="tlacitka">
+      {smer === 'zpet' && lety.length === 1 && c.letyTam.length > 1 && c.dopravaTam === 'letadlo' &&
+        <button type="button" onClick={() => uprav(c => { c.letyZpet = [...c.letyTam.slice(0, -1).reverse().map(y => novyLet(y.stat)), c.letyZpet.at(-1)!]; navaz(c, 'zpet', n) })}>Zpět stejnou trasou</button>}
+      <button type="button" onClick={() => uprav(c => { const x = novyLet(), j = smer === 'tam' ? c[k].length : c[k].length - 1; c[k].splice(j, 0, x); navaz(c, j ? `${c[k][j - 1].id}-prilet` : 'zpet', n) })}>Přidat přestup</button></div>
     </div>
   }
   const k = `hranice${S}` as const, h = c[k]
@@ -56,7 +60,7 @@ function Trasa({ smer, c, uprav, n, staty }: P & { smer: 'tam' | 'zpet' }) {
     <div class="tlacitka">
       <button type="button" onClick={() => uprav(c => { const x = novaHranice(), j = smer === 'tam' ? c[k].length : c[k].length - 1; c[k].splice(j, 0, x); navaz(c, smer === 'tam' ? (c[k][j - 1].odhad ? 'start' : c[k][j - 1].id) : j ? c[k][j - 1].id : 'zpet', n) })}>Přidat další hranici</button>
       {smer === 'zpet' && h.length === 1 && c.hraniceTam.length > 1 && c.dopravaTam !== 'letadlo' &&
-        <button type="button" onClick={() => uprav(c => { c.hraniceZpet = [...c.hraniceTam.slice(0, -1).reverse().map(y => novaHranice(y.stat)), c.hraniceZpet.at(-1)!] })}>Stejné státy jako tam</button>}
+        <button type="button" onClick={() => uprav(c => { c.hraniceZpet = [...c.hraniceTam.slice(0, -1).reverse().map(y => novaHranice(y.stat)), c.hraniceZpet.at(-1)!]; navaz(c, 'zpet', n) })}>Zpět stejnou trasou</button>}
     </div>
   </div>
 }
@@ -96,7 +100,7 @@ function VlastniAuto({ c, uprav }: P) {
   return <>
     <Zaskrtni popis="Zaměstnanec jel vlastním autem" hodnota={a.pouzito} zmena={v => uprav(c => {
       c.auto.pouzito = v
-      if (v && !c.auto.jizdy.length) c.auto.jizdy = [{ id: noveId(), datum: c.start.cas.d, popis: 'Cesta tam', km: '', kmZahr: '' }, { id: noveId(), datum: c.konec.cas.d || c.zpet.cas.d, popis: 'Cesta zpět', km: '', kmZahr: '' }]
+      if (v && !c.auto.jizdy.length) c.auto.jizdy = [{ id: noveId(), datum: c.start.cas.d, popis: 'Cesta tam', km: '', kmZahr: '' }, { id: noveId(), datum: c.konec.cas.d || c.zpet.cas.d, popis: 'Cesta zpět', km: '', kmZahr: '', kmAuto: true }]
     })} />
     {a.pouzito && <>
       <Prepinac popis="Auto použil" hodnota={a.rezim} zmena={v => z(a => { a.rezim = v as Auto['rezim'] })} moznosti={[['zadost', 'na žádost zaměstnavatele'], ['souhlas', 'jen s jeho souhlasem']]} />
@@ -110,8 +114,9 @@ function VlastniAuto({ c, uprav }: P) {
         <div class="radky" id="pole-auto-jizdy">{a.jizdy.map((j, i) => <div class="radek" key={j.id} id={`pole-jizda-${j.id}`}>
           <Datum popis="Datum jízdy" hodnota={j.datum} zmena={v => z(a => { a.jizdy[i].datum = v })} />
           <Text popis="Popis" hodnota={j.popis} zmena={v => z(a => { a.jizdy[i].popis = v })} />
-          <Text popis={c.zahranicni ? 'Km v ČR' : 'Kilometry'} cislo hodnota={j.km} zmena={v => z(a => { a.jizdy[i].km = v })} />
-          {c.zahranicni && <Text popis="Km v zahraničí" cislo hodnota={j.kmZahr} zmena={v => z(a => { a.jizdy[i].kmZahr = v })} />}
+          <Text popis={c.zahranicni ? 'Km v ČR' : 'Kilometry'} cislo doplneno={j.kmAuto} hodnota={j.km} zmena={v => z(a => { a.jizdy[i].km = v; delete a.jizdy[i].kmAuto })} />
+          {c.zahranicni && <Text popis="Km v zahraničí" cislo doplneno={j.kmAuto} hodnota={j.kmZahr} zmena={v => z(a => { a.jizdy[i].kmZahr = v; delete a.jizdy[i].kmAuto })} />}
+          {j.kmAuto && (j.km || j.kmZahr) && <button type="button" onClick={() => z(a => { delete a.jizdy[i].kmAuto })}>Kilometry souhlasí</button>}
           <Odebrat co="jízdu" akce={() => z(a => { a.jizdy.splice(i, 1) })} />
           <Hlasky pole={`jizda-${j.id}`} />
         </div>)}
@@ -119,7 +124,7 @@ function VlastniAuto({ c, uprav }: P) {
         <div class="mrizka">
           <Text popis={`Cena paliva z dokladu v ČR (Kč za ${jednotka})`} pole="auto-dokladyCR" hodnota={a.dokladyCR} zmena={v => z(a => { a.dokladyCR = v })} napoveda="Bez dokladu nechte prázdné, použije se cena z vyhlášky. Více cen oddělte středníkem." />
           {c.zahranicni && <Text popis={`Cena paliva z dokladu v zahraničí (za ${jednotka})`} pole="auto-dokladyZahr" hodnota={a.dokladyZahr} zmena={v => z(a => { a.dokladyZahr = v })} />}
-          {c.zahranicni && <Text popis="Měna zahraničního dokladu" hodnota={a.menaZahr} zmena={v => z(a => { a.menaZahr = v.toUpperCase() })} />}
+          {c.zahranicni && <Mena popis="Měna zahraničního dokladu" hodnota={a.menaZahr} zmena={v => z(a => { a.menaZahr = v })} />}
         </div></>}
     </>}
   </>
@@ -163,12 +168,13 @@ function Vydaje({ c, uprav, n, listky }: P) {
     const l = x.druh === 'ubytovani' && ok(x.castka) && /^[1-9]\d{0,2}$/.test(x.noci.trim()) && ok(n.limity[oblast(x, c)]) ? limitUbytovani(x, bez, c, n, m => najdiKurz(m, c, listky)) : null
     const nad = !!l && !l.prekroceni.nula
     return <div class="radek" key={x.id} id={`pole-vydaj-${x.id}`}>
-      <Vyber popis="Druh" moznosti={Object.entries(VYDAJE)} hodnota={x.druh} zmena={v => z(y => { y.druh = v as DruhVydaje })} />
+      <Vyber popis="Druh" moznosti={Object.entries(VYDAJE)} hodnota={x.druh} zmena={v => z(y => { y.druh = v as DruhVydaje; if (v === 'ubytovani' && !y.noci) y.nociAuto = true })} />
       <Text popis="Popis" hodnota={x.popis} zmena={v => z(y => { y.popis = v })} />
       <Text popis="Částka" cislo cervene={nad && !l!.souhlasil} hodnota={x.castka} zmena={v => z(y => { y.castka = v })} />
-      <Text popis="Měna" hodnota={x.mena} zmena={v => z(y => { y.mena = v.toUpperCase() })} />
+      <Mena popis="Měna" hodnota={x.mena} zmena={v => z(y => { y.mena = v })} />
       {x.druh === 'ubytovani' && <>
-        <Text popis={c.preruseni.length && !n.hotelPriPreruseni ? 'Počet nocí bez přerušení' : 'Počet nocí'} cislo hodnota={x.noci} zmena={v => z(y => { y.noci = v })} />
+        <Text popis={c.preruseni.length && !n.hotelPriPreruseni ? 'Počet nocí bez přerušení' : 'Počet nocí'} cislo doplneno={x.nociAuto} hodnota={x.noci} zmena={v => z(y => { y.noci = v; delete y.nociAuto })} />
+        {x.nociAuto && x.noci && <button type="button" onClick={() => z(y => { delete y.nociAuto })}>Počet nocí souhlasí</button>}
         <Vyber popis="Limit za noc" hodnota={x.oblast || oblast(x, c)} zmena={v => z(y => { y.oblast = v as Oblast })} moznosti={(Object.keys(OBLASTI) as Oblast[]).map(o => [o, `${OBLASTI[o]}, ${n.limity[o]} ${menaLimitu(o) === 'CZK' ? 'Kč' : 'EUR'}`])} />
       </>}
       {x.druh === 'ubytovani' && c.preruseni.length > 0 && !n.hotelPriPreruseni && <Text popis="Z toho za přerušení" cislo hodnota={x.zaPreruseni} zmena={v => z(y => { y.zaPreruseni = v })} />}
@@ -182,7 +188,7 @@ function Vydaje({ c, uprav, n, listky }: P) {
     </div>
   })}
     <div class="tlacitka">{(Object.entries(VYDAJE) as [DruhVydaje, string][]).map(([d, t]) =>
-      <button type="button" onClick={() => uprav(c => { c.vydaje.push({ id: noveId(), druh: d, popis: '', datum: '', castka: '', mena: c.vydaje.at(-1)?.mena ?? 'CZK', zaPreruseni: '', noci: '', oblast: '', souhlas: false, souhlasil: '' }) })}>+ {t}</button>)}</div>
+      <button type="button" onClick={() => uprav(c => { c.vydaje.push({ id: noveId(), druh: d, popis: '', datum: '', castka: '', mena: c.vydaje.at(-1)?.mena ?? 'CZK', zaPreruseni: '', noci: '', oblast: '', souhlas: false, souhlasil: '', ...(d === 'ubytovani' && { nociAuto: true }) }) })}>+ {t}</button>)}</div>
   </div>
 }
 
@@ -267,7 +273,7 @@ export function Formular(p: P) {
     <Sekce nadpis="Záloha a kurz">
       <div class="mrizka" id="pole-zaloha">
         <Text popis="Vyplacená záloha" cislo hodnota={c.zaloha.castka} zmena={v => uprav(c => { c.zaloha.castka = v })} />
-        <Text popis="Měna zálohy" hodnota={c.zaloha.mena} zmena={v => uprav(c => { c.zaloha.mena = v.toUpperCase() })} />
+        <Mena popis="Měna zálohy" hodnota={c.zaloha.mena} zmena={v => uprav(c => { c.zaloha.mena = v })} />
         <Datum popis="Den převzetí nebo připsání na účet" hodnota={c.zaloha.datum} zmena={v => uprav(c => { c.zaloha.datum = v })} />
       </div>
       <Hlasky pole="zaloha" />

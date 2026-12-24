@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks'
 import { zkontrolujSazby, type Sazby, type StatSazba } from '../vypocet/sazby'
 import { ctiHlavicku, ctiTuzemskou, ctiZahranicni, posledniTuzemska, pridejObdobi, pridejTuzemskou, rozdily, POLE_TUZ, type Tuzemska } from '../vypocet/vyhlaska'
 import { naCislo } from '../vypocet/zlomek'
-import { Datum, Prepinac, Text, Vyber, datum } from './prvky'
+import { Mena, Stat } from './Naseptavac'
+import { Datum, Prepinac, Text, datum } from './prvky'
 
 const NAZVY: Record<keyof Tuzemska, string> = {
   min1: 'Stravné 5–12 h (Kč)', min2: 'Stravné 12–18 h (Kč)', min3: 'Stravné nad 18 h (Kč)', max1: 'Horní hranice 5–12 h (Kč)', max2: 'Horní hranice 12–18 h (Kč)', max3: 'Horní hranice nad 18 h (Kč)',
@@ -64,8 +65,8 @@ export function NovaVyhlaska({ sazby, uloz }: { sazby: Sazby; uloz: (s: Sazby, z
     <div class="mrizka"><Text popis="Číslo vyhlášky" placeholder="283/2026 Sb." hodnota={predpis} zmena={setPredpis} /><Datum popis="Platí od" hodnota={od} zmena={setOd} /></div>
     {typ === 'tuz' ? <div class="mrizka">{POLE_TUZ.map(k => <Text key={k} popis={NAZVY[k]} cislo hodnota={tuz[k]} zmena={v => setTuz({ ...tuz, [k]: v })} napoveda={stejne(tuz[k], stare[k]) ? 'beze změny' : `dosud ${stare[k]}`} />)}</div> : <>
       <div class="mrizka">
-        <Vyber popis="Opravit nebo změnit jeden stát" hodnota={stat} zmena={v => { setStat(v); const s = zahr.find(x => x.id === v); setCastka(s ? String(s.sazba) : ''); setMena(s?.mena ?? '') }} moznosti={[['', 'vyberte stát'], ...zahr.map(s => [s.id, s.nazev] as [string, string])]} />
-        <Text popis="Sazba" cislo hodnota={castka} zmena={setCastka} /><Text popis="Měna" hodnota={mena} zmena={v => setMena(v.toUpperCase())} />
+        <Stat popis="Opravit nebo změnit jeden stát" prazdny="vyberte stát" staty={zahr} hodnota={stat} zmena={v => { setStat(v); const s = zahr.find(x => x.id === v); setCastka(s ? String(s.sazba) : ''); setMena(s?.mena ?? '') }} />
+        <Text popis="Sazba" cislo hodnota={castka} zmena={setCastka} /><Mena popis="Měna" hodnota={mena} zmena={setMena} />
         <button type="button" class="dole" onClick={zmenStat}>Použít</button>
       </div>
       <div><h3>Změny proti současným sazbám: {r.zmeny.length}</h3>

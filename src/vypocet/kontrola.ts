@@ -6,6 +6,7 @@ import { platneKapesne } from './stravne'
 import { oblast } from './ubytovani'
 import { predvyplnene } from './navaznost'
 import { denKurzu } from './meny'
+import { znamaMena } from './hledani'
 import { dalsiDen } from './sazby'
 
 const SOUSEDE = ['slovensko', 'nemecko', 'rakousko', 'polsko']
@@ -75,11 +76,12 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
     if (!x || x.zaporne) { chyba(pole, `${nazev[0].toUpperCase() + nazev.slice(1)} musí být kladné číslo, například 1250,50.`); return null }
     return x
   }
-  const menaOk = (pole: string, m: string) => { if (!/^[A-Z]{3}$/.test(m)) chyba(pole, 'Měna má tři písmena, například EUR.') }
+  const menaOk = (pole: string, m: string) => { if (!znamaMena(m)) chyba(pole, m ? `Měnu ${m} neznáme. Vyberte ji ze seznamu.` : 'Vyberte měnu.') }
   for (const v of c.vydaje) {
     const pole = `vydaj-${v.id}`
     const x = castka(pole, v.castka, 'částka')
     menaOk(pole, v.mena)
+    if (v.druh === 'ubytovani' && v.nociAuto && v.noci) pozor(pole, 'Počet nocí je spočítaný z délky cesty (modře). Opravte ho, nebo potvrďte.')
     if (v.druh === 'ubytovani') {
       if (!v.noci.trim()) chyba(pole, 'Doplňte počet nocí, určuje limit ubytování.')
       else if (!/^[1-9]\d{0,2}$/.test(v.noci.trim())) chyba(pole, 'Počet nocí musí být celé číslo od 1.')
@@ -103,6 +105,7 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
       else if (c.start.cas.d && c.konec.cas.d && (j.datum < c.start.cas.d || j.datum > c.konec.cas.d)) chyba(pole, 'Datum jízdy je mimo dobu cesty.')
       castka(pole, j.km || '0', 'počet kilometrů'); castka(pole, j.kmZahr || '0', 'počet kilometrů')
       if (!(Number((j.km || '0').replace(',', '.')) || Number((j.kmZahr || '0').replace(',', '.')))) chyba(pole, 'Doplňte počet kilometrů.')
+      else if (j.kmAuto) pozor(pole, 'Kilometry zpět jsou převzaté z cesty tam (modře). Opravte je, nebo potvrďte.')
     }
     for (const [pole, t] of [['auto-dokladyCR', a.dokladyCR], ['auto-dokladyZahr', a.dokladyZahr]])
       if (!cenyDokladu(t)) chyba(pole, 'Zadejte ceny za jednotku, více cen oddělte středníkem. Například 38,90; 39,50.')

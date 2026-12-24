@@ -78,15 +78,6 @@ export function Prepinac({ popis, hodnota, zmena, moznosti }: { popis: string; h
   return <fieldset class="prepinac"><legend>{popis}</legend><div>{moznosti.map(([v, t]) =>
     <label class={v === hodnota ? 'zvoleno' : ''}><input type="radio" name={id} checked={v === hodnota} onChange={() => zmena(v)} />{t}</label>)}</div></fieldset>
 }
-const CASTE = ['slovensko', 'nemecko', 'rakousko', 'polsko', 'italie', 'madarsko', 'francie']
-export function Stat({ popis, hodnota, zmena, staty, prazdny, pole }: { popis: string; hodnota: string; zmena: (v: string) => void; staty: { id: string; nazev: string }[]; prazdny: string; pole?: string }) {
-  const o = (s: { id: string; nazev: string }) => <option value={s.id} selected={s.id === hodnota}>{s.nazev}</option>
-  return <Pole popis={popis} pole={pole}>{id => <select id={id} class={hodnota ? '' : prazdny === 'cílový stát' ? 'doplneno' : 'prazdne'} value={hodnota} onChange={e => zmena(e.currentTarget.value)}>
-    <option value="" selected={!hodnota}>{prazdny}</option>
-    <optgroup label="Časté">{CASTE.map(c => staty.find(s => s.id === c)).filter(s => !!s).map(o)}</optgroup>
-    <optgroup label="Všechny">{staty.filter(s => !CASTE.includes(s.id)).map(o)}</optgroup>
-  </select>}</Pole>
-}
 export function Sekce({ nadpis, popis, children }: { nadpis: string; popis?: string; children: ComponentChildren }) {
   return <section class="sekce"><h2>{nadpis}</h2>{popis && <p class="uvod">{popis}</p>}{children}</section>
 }

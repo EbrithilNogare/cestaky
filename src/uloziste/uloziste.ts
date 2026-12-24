@@ -4,7 +4,7 @@ import { ctiRocni, type Listky } from '../vypocet/meny'
 import { novaCesta, noveId, VYCHOZI_NASTAVENI } from '../vypocet/nova'
 import { VYCHOZI_SAZBY, zkontrolujSazby, type Sazby } from '../vypocet/sazby'
 import { slouci } from '../vypocet/vyhlaska'
-import type { Cesta, FiremniPravidla, Nastaveni, Vydaj } from '../vypocet/typy'
+import { STAVY, type Cesta, type FiremniPravidla, type Nastaveni, type Vydaj } from '../vypocet/typy'
 
 const KLIC = 'cestaky'
 const VERZE = 1
@@ -44,6 +44,12 @@ function podleVzoru<T>(vzor: T, x: unknown): T {
 }
 const pole = <T,>(x: unknown, vzor: T): T[] => Array.isArray(x) ? x.filter(objekt).map(y => podleVzoru(vzor, y)) : []
 
+/** Přenese značku údaje, který doplnila aplikace. */
+function priznak<K extends string>(r: { [k in K]?: boolean }[], x: unknown, k: K) {
+  if (Array.isArray(x)) x.filter(objekt).forEach((y, i) => { if (y[k] === true) r[i][k] = true })
+}
+const PRISLO = /^([A-Z]{3} -?\d+\.\d\d(;(?!$)|$))*$/
+
 function ctiCestu(x: Record<string, any>): Cesta {
   const v = novaCesta(VYCHOZI_NASTAVENI)
   const r = podleVzoru(v, x)
@@ -57,7 +63,11 @@ function ctiCestu(x: Record<string, any>): Cesta {
   if (r.letyZpet.at(-1)?.stat !== 'cz') r.letyZpet = v.letyZpet
   r.preruseni = pole(x.preruseni, { id: '', od: cas, do: cas, duvod: '' })
   r.vydaje = pole(x.vydaje, { id: '', druh: 'vedlejsi' as const, popis: '', datum: '', castka: '', mena: 'CZK', zaPreruseni: '', noci: '', oblast: '' as const, souhlas: false, souhlasil: '' }).map(v => ({ ...v, oblast: ['cz', 'evropa', 'svet'].includes(v.oblast) ? v.oblast : '' }) as Vydaj)
+  priznak(r.vydaje, x.vydaje, 'nociAuto')
   r.auto.jizdy = pole(x.auto?.jizdy, { id: '', datum: '', popis: '', km: '', kmZahr: '' })
+  priznak(r.auto.jizdy, x.auto?.jizdy, 'kmAuto')
+  if (!Object.hasOwn(STAVY, r.stav)) r.stav = 'nova'
+  if (!PRISLO.test(r.prislo)) r.prislo = ''
   const mapa = (y: unknown, ok: (z: any) => boolean) => objekt(y) ? Object.fromEntries(Object.entries(y).filter(([, z]) => ok(z))) : {}
   r.jidla = mapa(x.jidla, objekt)
   r.kapesne.staty = mapa(x.kapesne?.staty, z => typeof z === 'string')
@@ -110,8 +120,9 @@ export function sleduj(f: (s: Stav) => void) {
   addEventListener('storage', h)
   return () => removeEventListener('storage', h)
 }
-export function stahni(nazev: string, data: unknown) {
-  const u = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }))
+export const stahni = (nazev: string, data: unknown) => stahniSoubor(nazev, JSON.stringify(data, null, 1), 'application/json')
+export function stahniSoubor(nazev: string, data: BlobPart, type: string) {
+  const u = URL.createObjectURL(new Blob([data], { type }))
   const a = document.createElement('a')
   a.href = u; a.download = nazev; a.click()
   setTimeout(() => URL.revokeObjectURL(u), 10000)

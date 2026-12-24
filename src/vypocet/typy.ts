@@ -10,9 +10,9 @@ export type Cast = 'cz' | 'za'
 export type Jidla = { s?: boolean; o?: boolean; v?: boolean; sKde?: Cast; oKde?: Cast; vKde?: Cast }
 export type DruhVydaje = 'jizdne' | 'ubytovani' | 'mhd' | 'vedlejsi'
 export type Oblast = 'cz' | 'evropa' | 'svet'
-export type Vydaj = { id: string; druh: DruhVydaje; popis: string; datum: string; castka: string; mena: string; zaPreruseni: string; noci: string; /** Prázdná = podle cílového státu. */ oblast: Oblast | ''; /** Souhlas nadřízeného s cenou nad limit. */ souhlas: boolean; souhlasil: string }
+export type Vydaj = { id: string; druh: DruhVydaje; popis: string; datum: string; castka: string; mena: string; zaPreruseni: string; noci: string; /** Prázdná = podle cílového státu. */ oblast: Oblast | ''; /** Souhlas nadřízeného s cenou nad limit. */ souhlas: boolean; souhlasil: string; /** Noci spočítala aplikace, uživatel nepotvrdil. */ nociAuto?: boolean }
 export type Palivo = 'ba95' | 'ba98' | 'nafta' | 'elektrina_kwh' | 'jine'
-export type Jizda = { id: string; datum: string; popis: string; km: string; kmZahr: string }
+export type Jizda = { id: string; datum: string; popis: string; km: string; kmZahr: string; /** Převzato z cesty tam, uživatel nepotvrdil. */ kmAuto?: boolean }
 export type Auto = {
   pouzito: boolean
   rezim: 'zadost' | 'souhlas'
@@ -33,8 +33,13 @@ export type Doprava = 'auto' | 'vlak' | 'autobus' | 'letadlo'
 export type Kapesne = { schvaleno: boolean; schvalil: string; procento: string; staty: Record<string, string> }
 /** Nabízené hodnoty, jinak jde zadat libovolné procento do 40. */
 export const PROCENTA_KAPESNEHO = ['40', '30', '20', '12', '10', '6']
+export type StavCesty = 'nova' | 'zkontrolovana' | 'proplacena'
+export const STAVY: Record<StavCesty, string> = { nova: 'Nová', zkontrolovana: 'Zkontrolovaná', proplacena: 'Proplacená' }
 export type Cesta = {
   id: string
+  stav: StavCesty
+  /** Výplata, která vyšla odesílateli odkazu, například „CZK 1500.00;EUR 45.00“. */
+  prislo: string
   /** Číslo cestovního příkazu. */
   cislo: string
   jmeno: string

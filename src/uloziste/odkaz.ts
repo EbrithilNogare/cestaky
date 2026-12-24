@@ -1,4 +1,5 @@
 import { novaCesta, VYCHOZI_NASTAVENI } from '../vypocet/nova'
+import type { Vysledek } from '../vypocet/cesta'
 import type { Cesta } from '../vypocet/typy'
 import { precti } from './uloziste'
 
@@ -35,7 +36,7 @@ export function zkratka(c: Cesta): string {
   let n = 0
   for (const k of RADKY) for (const r of x[k]) r.id = String(++n)
   for (const r of x.auto.jizdy) r.id = String(++n)
-  const { upraveno: _, ...r } = rozdil(novaCesta(VYCHOZI_NASTAVENI), x)
+  const { upraveno: _, stav: _s, prislo: _p, ...r } = rozdil(novaCesta(VYCHOZI_NASTAVENI), x)
   return JSON.stringify(r)
 }
 
@@ -54,8 +55,11 @@ async function preved(data: Uint8Array<ArrayBuffer>, t: GenericTransformStream):
 /** Odkaz vede tam, kde aplikace právě běží. Soubor na disku by jinde nešel otevřít, proto null. */
 export const zaklad = (l: { protocol: string; origin: string; pathname: string }) => /^https?:$/.test(l.protocol) ? l.origin + l.pathname : null
 
-export async function vytvorOdkaz(c: Cesta, adresa: string): Promise<string> {
-  const b = await preved(new TextEncoder().encode(zkratka(c)), new CompressionStream('deflate'))
+/** Výplata po měnách, aby ji příjemce mohl porovnat. Bez úplného výsledku je prázdná. */
+export const castkyText = (v: Pick<Vysledek, 'vyplata'>) => v.vyplata.every(x => x.castka) ? v.vyplata.map(x => `${x.mena} ${x.castka!.text(2)}`).join(';') : ''
+
+export async function vytvorOdkaz(c: Cesta, adresa: string, prislo = ''): Promise<string> {
+  const b = await preved(new TextEncoder().encode(prislo ? JSON.stringify({ ...JSON.parse(zkratka(c)), prislo }) : zkratka(c)), new CompressionStream('deflate'))
   return adresa + ZNACKA + btoa(Array.from(b, x => String.fromCharCode(x)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 export const jeOdkaz = (hash: string) => hash.startsWith(ZNACKA)

@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { nacti, platneSazby, precti, sleduj, stahni, trvale, uloz, vsechnyListky, type Stav } from '../uloziste/uloziste'
+import { nacti, platneSazby, precti, sleduj, stahni, stahniSoubor, trvale, uloz, vsechnyListky, type Stav } from '../uloziste/uloziste'
 import { spocitej } from '../vypocet/cesta'
 import { kopieCesty, novaCesta } from '../vypocet/nova'
 import { platiDo, slouci } from '../vypocet/vyhlaska'
 import { dalsiDen, seznamStatu } from '../vypocet/sazby'
-import type { Cesta } from '../vypocet/typy'
+import { STAVY, type Cesta, type StavCesty } from '../vypocet/typy'
+import { dopocitej } from '../vypocet/dopocet'
+import { odpovida, prehledXlsx } from '../uloziste/prehled'
 import { Formular } from './Formular'
 import { Nastaveni, chybyFirmy } from './Nastaveni'
 import { prazdneHlaseni } from '../uloziste/hlaseni'
 import { jeOdkaz, prectiOdkaz, zkratka } from '../uloziste/odkaz'
 import { NahlasitChybu } from './Hlaseni'
-import { Odkaz } from './Odkaz'
+import { Odkaz, Porovnani } from './Odkaz'
 import { PrehledKapesneho } from './PrehledKapesneho'
 import { Tisk, Vysledek, vyplataText } from './Vysledek'
-import { Zpravy, datum } from './prvky'
+import { Text, Vyber, Zpravy, datum } from './prvky'
 
 type Kde = { co: 'seznam' } | { co: 'nastaveni' } | { co: 'kapesne' } | { co: 'hlaseni' } | { co: 'cesta'; id: string }
 const start = nacti()
@@ -27,6 +29,7 @@ export function App() {
   const [stav, setStav] = useState(start.stav)
   const [kde, setKde] = useState<Kde>({ co: 'seznam' })
   const [hlaseni, setHlaseni] = useState(prazdneHlaseni)
+  const [hledat, setHledat] = useState(''), [filtr, setFiltr] = useState<StavCesty | ''>('')
   const [ulozeno, setUlozeno] = useState(true)
   const [zprava, setZprava] = useState(start.poskozeno ? 'Uložená data se nepodařilo přečíst. Odložili jsme je stranou, obnovte prosím poslední zálohu.' : '')
   const zvenku = useRef(true)
@@ -58,6 +61,9 @@ export function App() {
   }
   const nezalohovano = stav.cesty.some(x => x.upraveno > stav.zaloha) && Date.now() - (stav.zaloha ? Date.parse(stav.zaloha) : 0) > 7 * 864e5
   const konec = platiDo(sazby), dochazi = new Date().toISOString().slice(0, 10) >= dalsiDen(konec, -31)
+  const nastavStav = (id: string, v: string) => uprav(s => { const x = s.cesty.find(y => y.id === id); if (x) { x.stav = v as StavCesty; x.upraveno = new Date().toISOString() } })
+  const nalezene = stav.cesty.filter(x => odpovida(x, nazev(x.cilStat), hledat)), zobrazene = nalezene.filter(x => !filtr || x.stav === filtr)
+  const exportuj = () => stahniSoubor(`cestaky-prehled-${new Date().toISOString().slice(0, 10)}.xlsx`, prehledXlsx(zobrazene.map(x => ({ c: x, v: spocitej(x, stav.nastaveni, sazby, listky), stat: nazev(x.cilStat) }))), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   const pridej = (x: Cesta) => { uprav(s => { s.cesty.unshift(x) }); setKde({ co: 'cesta', id: x.id }) }
   const aktualni = useRef(stav)
   aktualni.current = stav
@@ -98,15 +104,19 @@ export function App() {
       {kde.co === 'nastaveni' && <Nastaveni stav={stav} uprav={uprav} />}
       {kde.co === 'seznam' && <div class="seznam">
         <div class="nadpis"><h1>Moje cesty</h1><button type="button" class="primarni" onClick={() => pridej(novaCesta(stav.nastaveni))}>Nová cesta</button></div>
-        {stav.cesty.length === 0 ? <p class="prazdno">Zatím tu nic není. Založte první cestu, nebo obnovte data ze zálohy.</p> :
-          <ul>{stav.cesty.map(x => {
+        {stav.cesty.length === 0 ? <p class="prazdno">Zatím tu nic není. Založte první cestu, nebo obnovte data ze zálohy.</p> : <>
+          <div class="hledani"><Text popis="Hledat" placeholder="jméno, číslo příkazu, cíl" hodnota={hledat} zmena={setHledat} />
+            <Vyber popis="Stav" hodnota={filtr || 'vse'} zmena={v => setFiltr(v === 'vse' ? '' : v as StavCesty)} moznosti={[['vse', `Všechny (${nalezene.length})`], ...Object.entries(STAVY).map(([k, t]) => [k, `${t} (${nalezene.filter(x => x.stav === k).length})`] as [string, string])]} />
+            <button type="button" disabled={!zobrazene.length} onClick={exportuj}>Export do Excelu ({zobrazene.length})</button></div>
+          {!zobrazene.length ? <p class="prazdno">Nic neodpovídá hledání nebo zvolenému stavu.</p> : <ul>{zobrazene.map(x => {
             const r = vysledky.get(x.id), hotovo = r && !r.zpravy.some((z: any) => z.chyba)
             return <li key={x.id}><button type="button" class="otevrit" onClick={() => setKde({ co: 'cesta', id: x.id })}>
               <strong>{x.cil.misto || (x.cilStat && nazev(x.cilStat)) || 'Bez cíle'}</strong><span>{[x.cislo && `č. ${x.cislo}`, x.start.cas.d && datum(x.start.cas.d) + (x.konec.cas.d && x.konec.cas.d !== x.start.cas.d ? ` až ${datum(x.konec.cas.d)}` : ''), x.jmeno, x.ucel].filter(Boolean).join(' · ')}</span></button>
               <b>{hotovo ? vyplataText(r) : 'rozepsáno'}</b>
+              <select class={`stav ${x.stav}`} aria-label={`Stav cesty ${x.cil.misto || 'bez cíle'}`} value={x.stav} onChange={e => nastavStav(x.id, e.currentTarget.value)}>{Object.entries(STAVY).map(([k, t]) => <option value={k} selected={k === x.stav}>{t}</option>)}</select>
               <button type="button" onClick={() => pridej(kopieCesty(x))}>Kopie</button>
               <button type="button" class="odebrat" onClick={() => { if (confirm(`Smazat cestu ${x.cil.misto || 'bez cíle'}? Nejde to vrátit.`)) uprav(s => { s.cesty = s.cesty.filter(y => y.id !== x.id) }) }}>Smazat</button></li>
-          })}</ul>}
+          })}</ul>}</>}
         <section class="zaloha"><h2>Záloha</h2>
           <p class={nezalohovano ? 'overit' : 'uvod'}>{nezalohovano ? 'Máte nezálohované změny. ' : ''}Data jsou jen v tomto prohlížeči. {chraneno && 'Prohlížeč je sám nesmaže, ale vymazáním'}{chraneno === false && 'Prohlížeč trvalé uložení zatím nepovolil, při nedostatku místa je může smazat. Také vymazáním'}{chraneno == null && 'Vymazáním'} dat prohlížeče o ně můžete přijít.{stav.zaloha && ` Poslední záloha: ${datum(stav.zaloha.slice(0, 10))}.`}</p>
           <div class="tlacitka"><button type="button" onClick={zalohuj}>Stáhnout zálohu</button>
@@ -115,10 +125,11 @@ export function App() {
       {c && v && <Zpravy.Provider value={v.zpravy}><div class="pracovni">
         <div><h1>{c.cil.misto ? `Cesta: ${c.cil.misto}` : 'Nová cesta'}</h1>{c.cislo && <p class="uvod">Cestovní příkaz č. {c.cislo}</p>}
           <Formular key={c.id} c={c} v={v} n={stav.nastaveni} staty={staty} listky={listky} sazby={sazby} vlozListky={l => uprav(s => { Object.assign(s.listky, l) })}
-            uprav={f => uprav(s => { const x = s.cesty.find(y => y.id === c.id); if (x) { f(x); x.upraveno = new Date().toISOString() } })} /></div>
-        <aside id="vysledek"><Vysledek v={v} nazev={nazev} />
+            uprav={f => uprav(s => { const x = s.cesty.find(y => y.id === c.id); if (x) { f(x); dopocitej(x, s.nastaveni); x.upraveno = new Date().toISOString() } })} /></div>
+        <aside id="vysledek"><Porovnani c={c} v={v} /><Vysledek v={v} nazev={nazev} />
+          <Vyber popis="Stav cesty" hodnota={c.stav} zmena={x => nastavStav(c.id, x)} moznosti={Object.entries(STAVY)} />
           <button type="button" class="primarni" disabled={v.zpravy.some(z => z.chyba)} onClick={() => print()}>Vytisknout nebo uložit PDF</button>
-          <Odkaz c={c} zbyva={v.zpravy.filter(z => z.chyba).length} /></aside>
+          <Odkaz c={c} v={v} /></aside>
         <button type="button" class="lista" onClick={() => document.getElementById('vysledek')?.scrollIntoView()}>{v.zpravy.some(z => z.chyba) ? <span>Zbývá doplnit nebo opravit: {v.zpravy.filter(z => z.chyba).length}</span> : <><span>Výsledek</span><strong>{vyplataText(v)}</strong></>}</button>
       </div><Tisk c={c} v={v} n={stav.nastaveni} nazev={nazev} /></Zpravy.Provider>}
       {kde.co === 'cesta' && !c && <p class="prazdno">Tahle cesta už neexistuje.</p>}
