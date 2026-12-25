@@ -2,7 +2,7 @@
 :root {
   color-scheme: light; font: 17px/1.47 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; letter-spacing: -.012em; -webkit-font-smoothing: antialiased; scroll-padding-top: 6rem; color: var(--text); background: var(--pozadi);
   --pozadi: #f2f2f7; --list: #fff; --text: #1d1d1f; --tlum: #636369; --cara: #3c3c4326; --vypln: #7676801f; --vypln2: #76768033; --vstup: #7676801a; --obrys: #3c3c4338;
-  --hl: #0060c0; --hl2: #0071e31a; --hl3: #0071e32e; --lista: #0071e3; --lista2: #0062c4; --palec: #fff; --zapnuto: #248a3d; --bezjidla: #e0655c;
+  --hl: #0060c0; --hl2: #0071e31a; --hl3: #0071e32e; --lista: #0071e3; --lista2: #0062c4; --palec: #fff; --zapnuto: #248a3d; --jidlo: #2a9d5c;
   --chyba: #c9190b; --chyba2: #ff3b301a; --doplneno: #0066cc; --prazdne: #85858b; --pozor: #7a4b00; --pozor2: #ff95001f;
   --sklo: #ffffffb0; --sklo-plne: #fafafc; --sklo-kraj: #ffffffd9; --sklo-stin: 0 0 0 .5px #0000001a, 0 8px 30px #0000001f; --stin-palce: 0 0 0 .5px #0000000a, 0 2px 6px #00000024; --sipka: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16' fill='none' stroke='%23636369' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6l3-3 3 3M2 10l3 3 3-3'/%3E%3C/svg%3E");
 }
@@ -22,7 +22,7 @@ select { appearance: none; padding-right: 2rem; background-image: var(--sipka); 
 /* Zaškrtávací kolečko a přepínač */
 input[type=checkbox] { appearance: none; flex: none; width: 1.55rem; height: 1.55rem; margin: 0; border: 1.5px solid var(--prazdne); border-radius: 50%; cursor: pointer; transition: background-color .15s, border-color .15s }
 input[type=checkbox]:checked { border-color: var(--lista); background: var(--lista) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8'/%3E%3C/svg%3E") center / 100% }
-.jidlo input[type=checkbox]:checked { border-color: var(--bezjidla); background: var(--bezjidla) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E") center / 100% }
+.jidlo input[type=checkbox]:checked { border-color: var(--jidlo); background-color: var(--jidlo) }
 input[type=checkbox]:disabled { opacity: .35; cursor: not-allowed }
 .zaskrtni input[type=checkbox] { position: relative; width: 3.2rem; height: 1.75rem; border: 0; border-radius: 99px; background: var(--vypln2); box-shadow: inset 0 0 0 1px var(--obrys) } .zaskrtni input[type=checkbox]::before { content: ''; position: absolute; inset: 2px auto 2px 2px; width: 1.9rem; border-radius: 99px; background: #fff; box-shadow: var(--stin-palce); transition: translate .22s cubic-bezier(.3, 1.3, .6, 1) }
 .zaskrtni input[type=checkbox]:checked { background: var(--zapnuto) } .zaskrtni input[type=checkbox]:checked::before { translate: calc(1.3rem - 4px) 0 }
@@ -96,7 +96,7 @@ table { width: 100%; border-collapse: collapse } th, td { text-align: left; padd
   :root { --sklo-husta: #fbfbfde8 }
   :root[data-rezim=dark] {
     color-scheme: dark; --pozadi: #000; --list: #1c1c1e; --text: #f5f5f7; --tlum: #a1a1a8; --cara: #54545899; --vypln: #7676803d; --vypln2: #7676805c; --vstup: #7676802e; --obrys: #8080883d;
-    --hl: #5eb0ff; --hl2: #0a84ff2e; --hl3: #0a84ff4d; --lista: #0071e3; --lista2: #0a7cf0; --palec: #636366; --zapnuto: #2fb350; --bezjidla: #d65f57;
+    --hl: #5eb0ff; --hl2: #0a84ff2e; --hl3: #0a84ff4d; --lista: #0071e3; --lista2: #0a7cf0; --palec: #636366; --zapnuto: #2fb350; --jidlo: #2fa564;
     --chyba: #ff8078; --chyba2: #ff453a2b; --doplneno: #5eb0ff; --prazdne: #85858c; --pozor: #ffc56b; --pozor2: #ff9f0a26;
     --sklo: #2c2c2ea6; --sklo-husta: #2c2c2ee8; --sklo-plne: #2c2c2e; --sklo-kraj: #ffffff24; --sklo-stin: 0 0 0 .5px #000, 0 10px 34px #000000a6; --stin-palce: 0 2px 6px #00000059; --vlozene: #7676801f
   }

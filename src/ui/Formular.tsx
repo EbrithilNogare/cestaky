@@ -77,7 +77,7 @@ function Dny(p: P) {
   const snidane = d.slice(1).every(x => c.jidla[x.datum]?.s)
   const zona = p.pasma.get('cil')?.mistni, pulnoc = zona && naMistni({ d: d[d.length > 1 ? 1 : 0].datum, t: '00:00' }, zona)
   return <>
-    {pulnoc && pulnoc.t !== '00:00' && <p class="hlaska">Dny se počítají podle českého času. Česká půlnoc je v cíli v {pulnoc.t.replace(/^0/, '')}. {pulnoc.t >= '12:00' ? 'Jídla po této hodině označte až u následujícího dne.' : 'Jídla před touto hodinou označte u předchozího dne.'}</p>}
+    {pulnoc && pulnoc.t !== '00:00' && <p class="hlaska">Dny se počítají podle českého času. Česká půlnoc je v cíli v {pulnoc.t.replace(/^0/, '')}. {pulnoc.t >= '12:00' ? 'Jídla po této hodině zaškrtněte až k následujícímu dni.' : 'Jídla před touto hodinou zaškrtněte k předchozímu dni.'}</p>}
     {d.length > 1 && <button type="button" onClick={() => uprav(c => { for (const x of d.slice(1)) (c.jidla[x.datum] ??= {}).s = !snidane })}>{snidane ? 'Zrušit snídaně' : 'Snídaně každý den kromě prvního'}</button>}
     <div class="tabulka"><table class="jidla"><thead><tr><th scope="col">Den</th>{J.map(j => <th scope="col">{j[1]}</th>)}</tr></thead><tbody>
       {d.map((x, i) => {
@@ -272,7 +272,7 @@ export function Formular(q: Omit<P, 'pasma'>) {
       </div>)}
         <button type="button" onClick={() => uprav(c => { c.preruseni.push({ id: noveId(), od: bezCasu(), do: bezCasu(), duvod: '' }) })}>Přidat přerušení</button></div>
     </Sekce>
-    <Sekce nadpis="Jídla zdarma" popis="Křížkem označte jídla, na která zaměstnanec nepřispíval, stravné se o ně krátí. Patří sem i snídaně v ceně hotelu, který platí firma."><Dny {...p} /></Sekce>
+    <Sekce nadpis="Jídla zdarma" popis="Zaškrtněte jídla, na která zaměstnanec nepřispíval, stravné se o ně krátí. Patří sem i snídaně v ceně hotelu, který platí firma."><Dny {...p} /></Sekce>
     {zahr && <Sekce nadpis="Kapesné" popis="Nepovinné, jen se schválením předem. Počítá se ze zahraničního stravného za každý den, před krácením za jídla."><KapesneCesty {...p} /></Sekce>}
     <Sekce nadpis="Vlastní auto"><VlastniAuto {...p} /></Sekce>
     <Sekce nadpis="Další výdaje" popis="Jen to, co zaměstnanec zaplatil sám a má na to doklad. Ubytování se proplácí nejvýš do limitu za noc."><Vydaje {...p} /></Sekce>
