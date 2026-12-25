@@ -159,7 +159,7 @@ Základní sazby všech států pro roky 2026 a 2027 jsou v [podklady/sazby.json
 
 Texty jsou česky, čas ve 24hodinovém formátu. Písmo a pole velká, chyby popsané přímo u pole. Musí fungovat i na mobilu a jen s klávesnicí.
 
-Kontroly vstupů: návaznost časů, přerušení uvnitř cesty, chybějící sazba pro daný rok, chybějící kurz, jídlo mimo dobu cesty a nepotvrzený odhad hranice.
+Kontroly vstupů: návaznost časů, přerušení uvnitř cesty, chybějící sazba pro daný rok, chybějící kurz, jídlo mimo dobu cesty (jen varování podle obvyklé doby: snídaně 5–10 h, oběd 11–15 h, večeře 17–22 h) a nepotvrzený odhad hranice.
 
 ## 5. Technické řešení
 

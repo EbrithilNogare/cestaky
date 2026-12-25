@@ -79,7 +79,8 @@ function Dny(p: P) {
   return <>
     {pulnoc && pulnoc.t !== '00:00' && <p class="hlaska">Dny se počítají podle českého času. Česká půlnoc je v cíli v {pulnoc.t.replace(/^0/, '')}. {pulnoc.t >= '12:00' ? 'Jídla po této hodině zaškrtněte až k následujícímu dni.' : 'Jídla před touto hodinou zaškrtněte k předchozímu dni.'}</p>}
     {d.length > 1 && <button type="button" onClick={() => uprav(c => { for (const x of d.slice(1)) (c.jidla[x.datum] ??= {}).s = !snidane })}>{snidane ? 'Zrušit snídaně' : 'Snídaně každý den kromě prvního'}</button>}
-    <div class="tabulka"><table class="jidla"><thead><tr><th scope="col">Den</th>{J.map(j => <th scope="col">{j[1]}</th>)}</tr></thead><tbody>
+    <Hlasky pole="jidla" />
+    <div class="tabulka" id="pole-jidla"><table class="jidla"><thead><tr><th scope="col">Den</th>{J.map(j => <th scope="col">{j[1]}</th>)}</tr></thead><tbody>
       {d.map((x, i) => {
         const smiseny = x.cr > 0 && x.za > 0, volno = x.cr + x.za === 0, vd = v.dny[i]
         return <tr key={x.datum}>
@@ -91,7 +92,7 @@ function Dny(p: P) {
           {J.map(([k, t]) => {
             const j = c.jidla[x.datum] ?? {}
             return <td><label class="jidlo"><input type="checkbox" disabled={volno} checked={!!j[k] && !volno} aria-label={`${t} ${datum(x.datum)}`} onChange={e => { const z = e.currentTarget.checked; uprav(c => { (c.jidla[x.datum] ??= {})[k] = z }) }} /></label>
-              {smiseny && j[k] && <select aria-label={`${t}, kde`} value={j[`${k}Kde`] ?? 'za'} onChange={e => { const z = e.currentTarget.value as 'cz' | 'za'; uprav(c => { c.jidla[x.datum][`${k}Kde`] = z }) }}><option value="za" selected={j[`${k}Kde`] !== 'cz'}>v zahraničí</option><option value="cz" selected={j[`${k}Kde`] === 'cz'}>v ČR</option></select>}</td>
+              {smiseny && j[k] && <select aria-label={`${t}, kde`} value={j[`${k}Kde`] ?? 'za'} onChange={e => { const z = e.currentTarget.value as 'cz' | 'za'; uprav(c => { c.jidla[x.datum][`${k}Kde`] = z }) }}><option value="za" selected={j[`${k}Kde`] !== 'cz'}>zahraničí</option><option value="cz" selected={j[`${k}Kde`] === 'cz'}>ČR</option></select>}</td>
           })}
         </tr>
       })}

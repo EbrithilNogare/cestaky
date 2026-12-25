@@ -12,6 +12,24 @@ import { dalsiDen } from './sazby'
 const SOUSEDE = ['slovensko', 'nemecko', 'rakousko', 'polsko']
 export type Zprava = { pole: string; text: string; chyba: boolean; /** Překročený limit, zobrazí se červeně. */ limit?: boolean; /** Přímo u pole už to stojí jinak, tam se neopakuje. */ uPole?: boolean }
 
+/** Obvyklá doba jídel v minutách od půlnoci. Jen pro varování, na výpočet nemá vliv. */
+const DOBA_JIDEL = [['s', 'snídaně', 300, 600], ['o', 'oběda', 660, 900], ['v', 'večeře', 1020, 1320]] as const
+/** Zaškrtnutá jídla, která cesta podle odjezdu nebo návratu nejspíš nezahrnuje. */
+function jidlaMimoCestu(c: Cesta): string[] {
+  const text = (x: Cas, kdy: string, mimo: (m: number, od: number, doKdy: number) => boolean) => {
+    if (minuty(x) === null) return []
+    const [h, min] = x.t.split(':').map(Number), j = c.jidla[x.d] ?? {}
+    const jidla = DOBA_JIDEL.filter(([k, , od, doKdy]) => j[k] && mimo(h * 60 + min, od, doKdy)).map(y => y[1])
+    if (!jidla.length) return []
+    const v = [2, 3, 4, 12, 13, 14].includes(h) || h >= 20 ? 've' : 'v'
+    return [`${kdy.replace('#', `${+x.d.slice(8)}. ${+x.d.slice(5, 7)}. ${v} ${h}:${x.t.slice(3)}`)} obvyklou dobou ${jidla.join(', ').replace(/, ([^,]*)$/, ' a $1')}. Zkontrolujte zaškrtnutá jídla zdarma.`]
+  }
+  return [
+    ...text(c.start.cas, 'Odjezd # je až za', (m, _, doKdy) => m >= doKdy),
+    ...text(c.konec.cas, 'Návrat # je ještě před', (m, od) => m <= od),
+  ]
+}
+
 export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
   const z: Zprava[] = []
   const chyba = (pole: string, text: string) => z.push({ pole, text, chyba: true })
@@ -71,6 +89,7 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
     else if (od !== null && konec !== null && (a < od || b > konec)) chyba(`preruseni-${x.id}`, 'Přerušení musí být uvnitř cesty.')
     if (p.some((q, j) => j < i && q.a !== null && q.b !== null && a < q.b && q.a < b)) chyba(`preruseni-${x.id}`, 'Přerušení se překrývají.')
   })
+  for (const t of jidlaMimoCestu(c)) pozor('jidla', t)
   const castka = (pole: string, v: string, nazev: string, povinne = true) => {
     if (!v.trim()) { if (povinne) chyba(pole, `Doplňte: ${nazev}.`); return null }
     const x = naCislo(v)

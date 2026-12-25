@@ -222,3 +222,25 @@ describe('auto celkem za cestu', () => {
   })
   it('bez auta nic', () => expect(text(tuz('2027-03-02T08:00', '2027-03-02T17:00')).a).toEqual([]))
 })
+
+describe('jídla mimo dobu cesty jen varují', () => {
+  const D = '2027-03-02', K = '2027-03-04'
+  const z = (od: string, ko: string, jidla: Record<string, Jidla>, konec = K) => run(tuz(`${D}T${od}`, `${konec}T${ko}`, jidla)).zpravy.filter(x => x.pole === 'jidla').map(x => x.text)
+  it('pozdní odjezd', () => {
+    expect(z('09:59', '20:00', { [D]: VSE })).toEqual([])
+    expect(z('13:00', '20:00', { [D]: VSE })).toEqual(['Odjezd 2. 3. ve 13:00 je až za obvyklou dobou snídaně. Zkontrolujte zaškrtnutá jídla zdarma.'])
+    expect(z('15:30', '20:00', { [D]: VSE })[0]).toContain('v 15:30 je až za obvyklou dobou snídaně a oběda.')
+    expect(z('22:00', '20:00', { [D]: VSE })[0]).toContain('snídaně, oběda a večeře.')
+  })
+  it('brzký návrat', () => {
+    expect(z('08:00', '17:01', { [K]: VSE })).toEqual([])
+    expect(z('08:00', '09:00', { [K]: VSE })).toEqual(['Návrat 4. 3. v 9:00 je ještě před obvyklou dobou oběda a večeře. Zkontrolujte zaškrtnutá jídla zdarma.'])
+    expect(z('08:00', '16:00', { [K]: VSE })[0]).toContain('dobou večeře.')
+  })
+  it('jen zaškrtnutá jídla a krajní dny', () => expect(z('16:00', '09:00', { [D]: { v: true }, '2027-03-03': VSE, [K]: SN })).toEqual([]))
+  it('jednodenní cesta hlásí oba konce a výpočet nemění', () => {
+    expect(z('12:00', '18:00', { [D]: SN }, D)).toHaveLength(1)
+    expect(z('10:30', '16:30', { [D]: VSE }, D)).toHaveLength(2)
+    expect(mena(run(tuz('2027-03-02T10:00', '2027-03-04T15:00', { [D]: SN, [K]: { v: true } })), 'CZK')).toBe(mena(run(tuz('2027-03-02T10:00', '2027-03-04T15:00', { [D]: O, [K]: O })), 'CZK'))
+  })
+})
