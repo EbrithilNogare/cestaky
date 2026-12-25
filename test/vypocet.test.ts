@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import kurzy2026 from '../src/data/kurzy2026.txt?raw'
-import { spocitej } from '../src/vypocet/cesta'
-import { duvody } from '../src/ui/Vysledek'
+import { autoCelkem, spocitej } from '../src/vypocet/cesta'
+import { dohromadyKc, duvody } from '../src/ui/Vysledek'
 import { ctiRocni, ctiVlozeny, volno } from '../src/vypocet/meny'
 import { kopieCesty, novaCesta, novaHranice, noveId, VYCHOZI_NASTAVENI } from '../src/vypocet/nova'
 import { sazbaKeDni, sazbaStatu, seznamStatu, VYCHOZI_SAZBY as S, zkontrolujSazby } from '../src/vypocet/sazby'
@@ -198,4 +198,27 @@ describe('další pravidla', () => {
     c.vydaje = [{ id: 'h', druh: 'ubytovani', popis: '', datum: '', castka: '3000', mena: 'CZK', zaPreruseni: '1000', noci: '2', oblast: '', souhlas: false, souhlasil: '' }]
     expect(run(c).polozky.find(p => p.skupina === 'ubytovani')!.castka.text()).toBe('2000.00')
   })
+})
+
+describe('auto celkem za cestu', () => {
+  const jizda = (id: string, datum: string, km: string, kmZahr = '') => ({ id, datum, popis: '', km, kmZahr })
+  const text = (c: Cesta) => { const r = run(c); return { r, a: autoCelkem(r.polozky).map(x => [x.druh, x.mnozstvi.text(), ...x.castky.map(y => `${y.castka.text()} ${y.mena}`)]) } }
+  it('sečte všechny dny a výplatu nezmění', () => {
+    const c = tuz('2027-03-02T08:00', '2027-03-03T12:00')
+    c.auto = { ...c.auto, pouzito: true, spotreba: '6,5', jizdy: [jizda('a', '2027-03-02', '400'), jizda('b', '2027-03-03', '100')] }
+    const { r, a } = text(c), km = r.polozky.filter(p => p.auto?.druh === 'km'), ph = r.polozky.filter(p => p.auto?.druh === 'palivo')
+    expect([km.length, ph.length]).toEqual([2, 2])
+    const s = (p: typeof km) => p[0].castka.plus(p[1].castka).text()
+    expect(a).toEqual([['km', '500.00', `${s(km)} CZK`], ['palivo', '32.50', `${s(ph)} CZK`]])
+    expect(s(ph)).toBe('1290.25') // 32,5 l × 39,70 Kč
+    expect(mena(r, 'CZK')).toBe(r.polozky.reduce((x, p) => x.plus(p.castka), zl(0)).text())
+  })
+  it('palivo v eurech drží měnu a ukáže i přepočet', () => {
+    const c = zem('2027-03-02T08:00', '2027-03-03T20:00', 'rakousko', [['2027-03-02T12:00', '']], [['2027-03-03T16:00', 'cz']])
+    c.auto = { ...c.auto, pouzito: true, spotreba: '10', dokladyZahr: '2', menaZahr: 'EUR', jizdy: [jizda('a', '2027-03-02', '100', '100'), jizda('b', '2027-03-03', '100', '100')] }
+    const { r, a } = text(c)
+    expect(a[1]).toEqual(['palivo', '40.00', '794.00 CZK', '40.00 EUR'])
+    expect(dohromadyKc(autoCelkem(r.polozky)[1].castky, r)!.replace(/\s/g, ' ')).toContain('1 774,00 Kč') // 794 + 40 × 24,50
+  })
+  it('bez auta nic', () => expect(text(tuz('2027-03-02T08:00', '2027-03-02T17:00')).a).toEqual([]))
 })

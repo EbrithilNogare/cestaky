@@ -34,6 +34,13 @@ function podleMen(p: { mena: string; castka: Zlomek }[]) {
   for (const x of p) m.set(x.mena, (m.get(x.mena) ?? NULA).plus(x.castka))
   return [...m].map(([mena, castka]) => ({ mena, castka })).sort((a, b) => +(b.mena === 'CZK') - +(a.mena === 'CZK') || a.mena.localeCompare(b.mena))
 }
+/** Součet amortizace a pohonných hmot za celou cestu. Částky už jsou v položkách, znovu se nepřičítají. */
+export function autoCelkem(polozky: Polozka[]) {
+  return (['km', 'palivo'] as const).flatMap(druh => {
+    const p = polozky.filter(x => x.auto?.druh === druh)
+    return p.length ? [{ druh, mnozstvi: soucet(p.map(x => x.auto!.mnozstvi)), jednotka: p[0].auto!.jednotka, castky: podleMen(p) }] : []
+  })
+}
 const zahranicni = (d: VysledekDne[]) => podleMen(d.flatMap(x => x.zahr ? [{ mena: x.zahr.mena, castka: x.zahr.castka.plus(x.zahr.kapesne) }] : []))
 
 export function spocitej(c: Cesta, n: Nastaveni, s: Sazby, listky: Listky): Vysledek {

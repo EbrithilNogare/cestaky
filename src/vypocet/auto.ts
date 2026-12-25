@@ -4,7 +4,7 @@ import { firma } from './stravne'
 import type { Limit } from './ubytovani'
 import type { Cesta, Nastaveni } from './typy'
 
-export type Polozka = { popis: string; detail: string; castka: Zlomek; mena: string; skupina: 'stravne' | 'kapesne' | 'jizdne' | 'ubytovani' | 'mhd' | 'vedlejsi' | 'auto'; datum?: string; limit?: Limit }
+export type Polozka = { popis: string; detail: string; castka: Zlomek; mena: string; skupina: 'stravne' | 'kapesne' | 'jizdne' | 'ubytovani' | 'mhd' | 'vedlejsi' | 'auto'; datum?: string; limit?: Limit; auto?: { druh: 'km' | 'palivo'; mnozstvi: Zlomek; jednotka: string } }
 
 /** Ceny z dokladů oddělené středníkem, mezerou nebo novým řádkem. */
 export function cenyDokladu(t: string): Zlomek[] | null {
@@ -35,7 +35,7 @@ export function nahradaAuta(c: Cesta, n: Nastaveni, s: Sazby): Polozka[] {
     if (a.vozidlo === 'nakladni') sazba = sazba.krat(zl(2))
     if (a.prives) sazba = sazba.krat(zl('1.15'))
     const popis = j.popis || 'Jízda'
-    r.push({ popis: `${popis}: náhrada za km`, detail: `${cz(vse, 0)} km × ${cz(sazba, a.prives ? 3 : 2)} Kč (${vlastni ? 'firemní sazba' : o.predpis})`, castka: vse.krat(sazba), mena: 'CZK', skupina: 'auto', datum: j.datum })
+    r.push({ popis: `${popis}: náhrada za km`, detail: `${cz(vse, 0)} km × ${cz(sazba, a.prives ? 3 : 2)} Kč (${vlastni ? 'firemní sazba' : o.predpis})`, castka: vse.krat(sazba), mena: 'CZK', skupina: 'auto', datum: j.datum, auto: { druh: 'km', mnozstvi: vse, jednotka: 'km' } })
     const palivo = (kolik: Zlomek, doklady: Zlomek[], mena: string, kde: string) => {
       if (kolik.nula || spotreba.nula) return
       let cena: Zlomek, zdroj: string
@@ -46,7 +46,7 @@ export function nahradaAuta(c: Cesta, n: Nastaveni, s: Sazby): Polozka[] {
         cena = zl(p[a.palivo]); mena = 'CZK'; zdroj = p.predpis
       }
       const mnozstvi = kolik.krat(spotreba)
-      r.push({ popis: `${popis}: palivo${kde}`, detail: `${cz(mnozstvi)} ${jednotka} × ${cz(cena)} ${mena === 'CZK' ? 'Kč' : mena} (${zdroj})`, castka: mnozstvi.krat(cena), mena, skupina: 'auto', datum: j.datum })
+      r.push({ popis: `${popis}: palivo${kde}`, detail: `${cz(mnozstvi)} ${jednotka} × ${cz(cena)} ${mena === 'CZK' ? 'Kč' : mena} (${zdroj})`, castka: mnozstvi.krat(cena), mena, skupina: 'auto', datum: j.datum, auto: { druh: 'palivo', mnozstvi, jednotka } })
     }
     palivo(km, crDoklady, 'CZK', '')
     palivo(kmZahr, zaDoklady, a.menaZahr || 'EUR', ' v zahraničí')

@@ -2,8 +2,8 @@ import type { ComponentChildren } from 'preact'
 import type { Polozka } from '../vypocet/auto'
 import { OBLASTI } from '../vypocet/ubytovani'
 import { zachovana, type Kurz } from '../vypocet/meny'
-import { NULA, zl, type Zlomek } from '../vypocet/zlomek'
-import type { Vysledek as V } from '../vypocet/cesta'
+import { NULA, soucet, zl, type Zlomek } from '../vypocet/zlomek'
+import { autoCelkem, type Vysledek as V } from '../vypocet/cesta'
 import type { Castka, VysledekDne } from '../vypocet/stravne'
 import { naMistni, pasmaCesty } from '../vypocet/pasma'
 import { casHranice } from '../vypocet/useky'
@@ -90,6 +90,19 @@ function CelkemStravne({ v }: { v: V }) {
   </tbody></table>
 }
 
+/** Palivo ve více měnách jednou částkou v korunách. Null, když stačí jedna měna nebo chybí kurz. */
+export function dohromadyKc(castky: { mena: string; castka: Zlomek }[], v: V): string | null {
+  if (castky.length < 2) return null
+  const k = castky.map(x => ({ ...x, kurz: kurzMeny(v, x.mena) }))
+  if (k.some(x => x.mena !== 'CZK' && !x.kurz)) return null
+  const kurzy = k.flatMap(x => x.kurz ? [`${x.kurz.mnozstvi} ${x.mena} = ${x.kurz.hodnota} Kč, ČNB ${datum(x.kurz.datum)}`] : [])
+  return `Po přepočtu dohromady ${penize(soucet(k.map(x => x.kurz ? x.castka.krat(x.kurz.zaJednotku) : x.castka)), 'CZK')} (${kurzy.join('; ')})`
+}
+function CelkemAuto({ v }: { v: V }) {
+  return <table class="souhrn"><tbody>{autoCelkem(v.polozky).map(x => <tr><th scope="row">{x.druh === 'km' ? 'Amortizace (náhrada za km)' : 'Pohonné hmoty'}<small>{carka(x.mnozstvi.text(x.druh === 'km' ? 0 : 2))}{' '}{x.jednotka} za celou cestu</small><Vypocet x={[dohromadyKc(x.castky, v) ?? '']} /></th><td>{x.castky.map((y, i) => <div>{i > 0 && '+ '}{penize(y.castka, y.mena)}</div>)}</td></tr>)}</tbody></table>
+}
+const AUTO_NADPIS = 'Vlastní auto celkem za cestu', AUTO_POZNAMKA = 'Tyto částky už jsou započtené v souhrnu výše.'
+
 function skoc(pole: string) {
   const e = document.getElementById(`pole-${pole}`) ?? document.getElementById(`pole-cas-${pole}`)
   if (!e) return
@@ -148,6 +161,7 @@ export function Vysledek({ v, nazev, children }: { v: V; nazev: Nazev; children?
       {v.meny.length > 0 && v.meny.map(m => <tr class="soucet"><th scope="row">Celkem v {m.mena === 'CZK' ? 'Kč' : m.mena}{!zachovana(m.mena) && <small>přepočte se na koruny</small>}</th><td>{penize(m.castka, m.mena)}</td></tr>)}
       {v.zaloha && <tr><th scope="row">Záloha<Vypocet x={[prepocet(v.zaloha.castka, v.zaloha.mena, v)]} /></th><td>−{penize(v.zaloha.castka, v.zaloha.mena)}</td></tr>}
     </tbody></table>
+    {autoCelkem(v.polozky).length > 0 && <><h3>{AUTO_NADPIS}</h3><CelkemAuto v={v} /><p class="napoveda">{AUTO_POZNAMKA}</p></>}
     <Kontrola v={v} />
     <p class="napoveda">{NEZAOKROUHLENO}</p>
   </div>
@@ -187,6 +201,7 @@ export function Tisk({ c, v, n, nazev }: { c: Cesta; v: V; n: Nastaveni; nazev: 
       {v.polozky.map(p => <tr><td>{p.popis}<small>{p.detail}</small><Vypocet x={limitText(p)} /><NadLimit p={p} /><Vypocet x={[prepocet(p.castka, p.mena, v)]} /></td><td class="p">{penize(p.castka, p.mena)}</td></tr>)}
       {v.zaloha && <tr><td>Záloha vyplacená {datum(c.zaloha.datum)}<Vypocet x={[prepocet(v.zaloha.castka, v.zaloha.mena, v)]} /></td><td class="p">−{penize(v.zaloha.castka, v.zaloha.mena)}</td></tr>}
       {vyplata(v).map(x => <tr class="k"><th>{x.popis}</th><td class="p"><strong>{x.castka}</strong></td></tr>)}</tbody></table>
+    {autoCelkem(v.polozky).length > 0 && <><h2>{AUTO_NADPIS}</h2><CelkemAuto v={v} /><p class="napoveda">{AUTO_POZNAMKA}</p></>}
     <Kontrola v={v} />
     <p class="napoveda">{NEZAOKROUHLENO}</p>
     <div class="podpisy"><p>Datum a podpis zaměstnance</p><p>Datum a podpis schvalujícího</p></div>
