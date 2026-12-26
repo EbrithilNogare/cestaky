@@ -8,6 +8,7 @@ import { predvyplnene } from './navaznost'
 import { denKurzu } from './meny'
 import { znamaMena } from './hledani'
 import { dalsiDen } from './sazby'
+import { podezreleRychle } from './doba'
 
 const SOUSEDE = ['slovensko', 'nemecko', 'rakousko', 'polsko']
 export type Zprava = { pole: string; text: string; chyba: boolean; /** Překročený limit, zobrazí se červeně. */ limit?: boolean; /** Přímo u pole už to stojí jinak, tam se neopakuje. */ uPole?: boolean }
@@ -90,6 +91,7 @@ export function zkontroluj(c: Cesta, n: Nastaveni): Zprava[] {
     if (p.some((q, j) => j < i && q.a !== null && q.b !== null && a < q.b && q.a < b)) chyba(`preruseni-${x.id}`, 'Přerušení se překrývají.')
   })
   for (const t of jidlaMimoCestu(c)) pozor('jidla', t)
+  for (const x of podezreleRychle(c)) pozor(x.pole, x.text)
   const castka = (pole: string, v: string, nazev: string, povinne = true) => {
     if (!v.trim()) { if (povinne) chyba(pole, `Doplňte: ${nazev}.`); return null }
     const x = naCislo(v)

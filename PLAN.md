@@ -161,6 +161,8 @@ Texty jsou česky, čas ve 24hodinovém formátu. Písmo a pole velká, chyby po
 
 Kontroly vstupů: návaznost časů, přerušení uvnitř cesty, chybějící sazba pro daný rok, chybějící kurz, jídlo mimo dobu cesty (jen varování podle obvyklé doby: snídaně 5–10 h, oběd 11–15 h, večeře 17–22 h) a nepotvrzený odhad hranice.
 
+Rychlost cesty se hlídá hrubě a bez internetu (`src/vypocet/doba.ts`): let, cesta tam a cesta zpět kratší než polovina nejrychlejšího odhadu vyvolají varování. Odhad vychází ze vzdušné vzdálenosti přibližných souřadnic (`src/data/mista.ts`), po zemi × 1,25 a 110 km/h, letadlem 800 km/h a 30 minut navíc. U vlastního auta se s dobou na cestě porovnávají i zadané kilometry. Neznámé místo v Česku se podle vzdálenosti nehlídá. Záporná doba je chyba.
+
 ## 5. Technické řešení
 
 - **TypeScript, Preact, Vite, Vitest**. Výstupem je jediný soubor `cestaky.html` (`vite-plugin-singlefile`), který funguje po dvojkliku i bez internetu.
