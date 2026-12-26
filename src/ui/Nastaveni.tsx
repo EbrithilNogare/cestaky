@@ -8,6 +8,7 @@ import type { Auto, Nastaveni as N, Palivo } from '../vypocet/typy'
 import { naCislo } from '../vypocet/zlomek'
 import { PALIVA, VOZIDLA } from './Formular'
 import { Datum, Odebrat, Prepinac, Sekce, Text, Vyber, Zaskrtni, datum } from './prvky'
+import { Predpisy } from './Predpisy'
 
 const PASMA = ['5–12 h', '12–18 h', 'nad 18 h']
 /** Firemní pravidla nesmí jít pod zákon. */
@@ -80,20 +81,21 @@ export function Nastaveni({ stav, uprav, children }: { children?: ComponentChild
           <Odebrat co="období" akce={() => z(n => { n.firma.splice(i, 1) })} />
         </div>
       })}
-        {chyby.map(c => <p class={c.includes('doplňte platnost') ? 'hlaska' : 'hlaska chyba'} role="alert">{c}</p>)}
+        {chyby.map(c => <p class={c.includes('doplňte platnost') ? 'hlaska' : 'hlaska chyba'} role="alert"><Predpisy text={c} /></p>)}
         <button type="button" onClick={() => z(n => { n.firma.push(novaFirma()) })}>Přidat období</button></div>
     </Sekce>
     <Sekce nadpis="Nová vyhláška" popis={`Sazby v aplikaci platí do ${datum(platiDo(sazby))}. Nové se přidají jako další období. Staré zůstanou, takže starší cestovní příkazy se dál počítají původními sazbami.`}>
       <NovaVyhlaska key={DRUHY.map(d => sazby[d].length).join('-')} sazby={sazby} uloz={(x, t) => { uprav(s => { s.sazby = x }); setZprava(t) }} />
-      {zprava && <p class="hlaska" role="status">{zprava}</p>}
+      {zprava && <p class="hlaska" role="status"><Predpisy text={zprava} /></p>}
       {pridane && <div class="tlacitka"><button type="button" onClick={() => { if (confirm(`Odebrat sazby podle vyhlášky ${pridane.predpis} platné od ${datum(pridane.od)}?`)) { uprav(s => { s.sazby = odeberPosledni(sazby) }); setZprava('Naposledy přidané sazby jsou odebrané.') } }}>Odebrat naposledy přidané sazby ({pridane.predpis})</button></div>}
     </Sekce>
     <Sekce nadpis="Všechny uložené sazby">
-      <div class="tabulka"><table><thead><tr><th>Tuzemské stravné (Kč)</th>{PASMA.map(p => <th class="p">{p}</th>)}</tr></thead><tbody>{sazby.tuzemske_stravne_kc.map(o => <tr><th scope="row">{datum(o.od)} až {datum(o.do)}<small>{o.predpis}</small></th><td class="p">{o.minimum['5az12']}</td><td class="p">{o.minimum.nad12az18}</td><td class="p">{o.minimum.nad18}</td></tr>)}</tbody></table></div>
-      <div class="tabulka"><table><thead><tr><th>Paliva (Kč)</th><th class="p">Benzin 95</th><th class="p">Benzin 98</th><th class="p">Nafta</th><th class="p">1 kWh</th></tr></thead><tbody>{sazby.phm_kc.map(o => <tr><th scope="row">{datum(o.od)} až {datum(o.do)}<small>{o.predpis}</small></th>{[o.ba95, o.ba98, o.nafta, o.elektrina_kwh].map(x => <td class="p">{x.replace('.', ',')}</td>)}</tr>)}</tbody></table></div>
-      <div class="tabulka"><table><thead><tr><th>Náhrada za km (Kč)</th><th class="p">Auto</th><th class="p">Motocykl</th></tr></thead><tbody>{sazby.nahrada_km_kc.map(o => <tr><th scope="row">{datum(o.od)} až {datum(o.do)}<small>{o.predpis}</small></th><td class="p">{o.osobni.replace('.', ',')}</td><td class="p">{o.jednostopa_a_trikolky.replace('.', ',')}</td></tr>)}</tbody></table></div>
+      <div class="tabulka"><table><thead><tr><th>Tuzemské stravné (Kč)</th>{PASMA.map(p => <th class="p">{p}</th>)}</tr></thead><tbody>{sazby.tuzemske_stravne_kc.map(o => <tr><th scope="row">{datum(o.od)} až {datum(o.do)}<small><Predpisy text={o.predpis} /></small></th><td class="p">{o.minimum['5az12']}</td><td class="p">{o.minimum.nad12az18}</td><td class="p">{o.minimum.nad18}</td></tr>)}</tbody></table></div>
+      <div class="tabulka"><table><thead><tr><th>Paliva (Kč)</th><th class="p">Benzin 95</th><th class="p">Benzin 98</th><th class="p">Nafta</th><th class="p">1 kWh</th></tr></thead><tbody>{sazby.phm_kc.map(o => <tr><th scope="row">{datum(o.od)} až {datum(o.do)}<small><Predpisy text={o.predpis} /></small></th>{[o.ba95, o.ba98, o.nafta, o.elektrina_kwh].map(x => <td class="p">{x.replace('.', ',')}</td>)}</tr>)}</tbody></table></div>
+      <div class="tabulka"><table><thead><tr><th>Náhrada za km (Kč)</th><th class="p">Auto</th><th class="p">Motocykl</th></tr></thead><tbody>{sazby.nahrada_km_kc.map(o => <tr><th scope="row">{datum(o.od)} až {datum(o.do)}<small><Predpisy text={o.predpis} /></small></th><td class="p">{o.osobni.replace('.', ',')}</td><td class="p">{o.jednostopa_a_trikolky.replace('.', ',')}</td></tr>)}</tbody></table></div>
       <details><summary>Zahraniční stravné podle států</summary>
         <Vyber popis="Období" hodnota={zahr.od} zmena={setRok} moznosti={sazby.zahranicni_stravne.map(o => [o.od, `${datum(o.od)} až ${datum(o.do)} (${o.predpis})`])} />
+        <p class="napoveda">Zdroj sazeb: <Predpisy text={zahr.predpis} /></p>
         <table><tbody>{zahr.sazby.map(s => <tr key={s.id}><th scope="row">{s.nazev}{s.zahrnuje && <small>{s.zahrnuje.join(', ')}</small>}</th><td class="p">{s.sazba} {s.mena}</td></tr>)}</tbody></table>
       </details>
       <div class="tlacitka">

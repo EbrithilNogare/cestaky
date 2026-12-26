@@ -9,6 +9,7 @@ import { naMistni, pasmaCesty } from '../vypocet/pasma'
 import { casHranice } from '../vypocet/useky'
 import type { Cas, Cesta, Nastaveni } from '../vypocet/typy'
 import { chybi, datum, denTydne, hodiny, kdy, penize } from './prvky'
+import { Predpisy } from './Predpisy'
 
 type Nazev = (id: string) => string
 const PASMA_CR = ['5 až 12\u00a0h', 'nad 12 do 18\u00a0h', 'nad 18\u00a0h'], PODILY = ['1/3 sazby', '2/3 sazby', 'celá sazba']
@@ -78,6 +79,9 @@ export function duvody(d: VysledekDne, nazev: Nazev, v: V): Duvod[] {
 const bezObdobi = (s: string) => s.replace(/, \d+\.\s\d+\.\s\d{4} až .*$/, '')
 const Vypocet = ({ x }: { x: string[] }) => <>{x.filter(Boolean).map(y => <span class="vypocet">{y}</span>)}</>
 const NEZAOKROUHLENO = 'Mezivýsledky se zobrazují na dvě desetinná místa, počítá se ale s přesnými čísly. Konečná částka v korunách se zaokrouhluje na celé koruny nahoru, v cizí měně na dvě desetinná místa.'
+
+/** Vzorec položky a pod ním, z čeho se jeho čísla skládají. */
+const Detail = ({ p }: { p: Polozka }) => <>{[p.detail, ...p.rozpis ?? []].filter(Boolean).map(t => <small><Predpisy text={t} /></small>)}</>
 
 const NadLimit = ({ p }: { p: Polozka }) => p.limit && !p.limit.neproplaceno.nula ? <span class="vypocet nadlimit">Nad limit, bez souhlasu se neuznává {penize(p.limit.neproplaceno, p.limit.mena)}</span> : null
 
@@ -153,11 +157,11 @@ export function Vysledek({ v, nazev, children }: { v: V; nazev: Nazev; children?
     <ol class="dny">{v.dny.map((d, i) => <>
       {i > 0 && d.den.datum.slice(0, 4) !== v.dny[i - 1].den.datum.slice(0, 4) && <li class="predel">Od 1. 1. {d.den.datum.slice(0, 4)} nové sazby</li>}
       <li><strong>{denTydne(d.den.datum)} {datum(d.den.datum)}</strong>
-        {duvody(d, nazev, v).map(x => <div class="duvod"><span>{x.text}<Vypocet x={x.vypocet} />{x.predpis && <small>{bezObdobi(x.predpis)}</small>}</span><b>{x.castka}</b></div>)}</li></>)}</ol>
+        {duvody(d, nazev, v).map(x => <div class="duvod"><span><Predpisy text={x.text} /><Vypocet x={x.vypocet} />{x.predpis && <small><Predpisy text={bezObdobi(x.predpis)} /></small>}</span><b>{x.castka}</b></div>)}</li></>)}</ol>
     <h3>Stravné celkem</h3><CelkemStravne v={v} />
     <h3>Souhrn všech náhrad</h3>
     <table class="souhrn"><tbody>
-      {v.polozky.map(p => <tr><th scope="row">{p.popis}{p.detail && <small>{p.detail}</small>}<Vypocet x={limitText(p)} /><NadLimit p={p} /><Vypocet x={[prepocet(p.castka, p.mena, v)]} /></th><td>{penize(p.castka, p.mena)}</td></tr>)}
+      {v.polozky.map(p => <tr><th scope="row">{p.popis}<Detail p={p} /><Vypocet x={limitText(p)} /><NadLimit p={p} /><Vypocet x={[prepocet(p.castka, p.mena, v)]} /></th><td>{penize(p.castka, p.mena)}</td></tr>)}
       {v.meny.length > 0 && v.meny.map(m => <tr class="soucet"><th scope="row">Celkem v {m.mena === 'CZK' ? 'Kč' : m.mena}{!zachovana(m.mena) && <small>přepočte se na koruny</small>}</th><td>{penize(m.castka, m.mena)}</td></tr>)}
       {v.zaloha && <tr><th scope="row">Záloha<Vypocet x={[prepocet(v.zaloha.castka, v.zaloha.mena, v)]} /></th><td>−{penize(v.zaloha.castka, v.zaloha.mena)}</td></tr>}
     </tbody></table>
@@ -194,11 +198,11 @@ export function Tisk({ c, v, n, nazev }: { c: Cesta; v: V; n: Nastaveni; nazev: 
     {c.cislo && <p class="cislo-prikazu">Cestovní příkaz č. <strong>{c.cislo}</strong></p>}
     <table><tbody><tr><th>Zaměstnanec</th><td>{c.jmeno}</td><th>Účel</th><td>{c.ucel}</td></tr>{c.zahranicni && <tr><th>Cílový stát</th><td colSpan={3}>{nazev(c.cilStat)}</td></tr>}{c.zahranicni && c.kapesne.schvaleno && <tr><th>Kapesné schválil</th><td colSpan={3}>{c.kapesne.schvalil}</td></tr>}</tbody></table>
     <h2>Průběh cesty</h2><table><tbody>{trasa.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody></table>{mistni && <p class="napoveda">Časy jsou v českém čase, v závorce je místní.</p>}
-    <h2>Stravné po dnech</h2><table><tbody>{v.dny.flatMap(d => duvody(d, nazev, v).map((x, i) => <tr><td>{i ? '' : datum(d.den.datum)}</td><td>{x.text}<br /><Vypocet x={x.vypocet} /></td><td class="p">{x.castka}</td></tr>))}</tbody></table>
-    <p class="napoveda">Podle: {[...new Set(v.dny.flatMap(d => duvody(d, nazev, v).map(x => x.predpis)).filter(Boolean))].join('; ')}</p>
+    <h2>Stravné po dnech</h2><table><tbody>{v.dny.flatMap(d => duvody(d, nazev, v).map((x, i) => <tr><td>{i ? '' : datum(d.den.datum)}</td><td><Predpisy text={x.text} /><br /><Vypocet x={x.vypocet} /></td><td class="p">{x.castka}</td></tr>))}</tbody></table>
+    <p class="napoveda">Podle: <Predpisy text={[...new Set(v.dny.flatMap(d => duvody(d, nazev, v).map(x => x.predpis)).filter(Boolean))].join('; ')} /></p>
     <h2>Stravné celkem</h2><CelkemStravne v={v} />
     <h2>Souhrn všech náhrad</h2><table><tbody>
-      {v.polozky.map(p => <tr><td>{p.popis}<small>{p.detail}</small><Vypocet x={limitText(p)} /><NadLimit p={p} /><Vypocet x={[prepocet(p.castka, p.mena, v)]} /></td><td class="p">{penize(p.castka, p.mena)}</td></tr>)}
+      {v.polozky.map(p => <tr><td>{p.popis}<Detail p={p} /><Vypocet x={limitText(p)} /><NadLimit p={p} /><Vypocet x={[prepocet(p.castka, p.mena, v)]} /></td><td class="p">{penize(p.castka, p.mena)}</td></tr>)}
       {v.zaloha && <tr><td>Záloha vyplacená {datum(c.zaloha.datum)}<Vypocet x={[prepocet(v.zaloha.castka, v.zaloha.mena, v)]} /></td><td class="p">−{penize(v.zaloha.castka, v.zaloha.mena)}</td></tr>}
       {vyplata(v).map(x => <tr class="k"><th>{x.popis}</th><td class="p"><strong>{x.castka}</strong></td></tr>)}</tbody></table>
     {autoCelkem(v.polozky).length > 0 && <><h2>{AUTO_NADPIS}</h2><CelkemAuto v={v} /><p class="napoveda">{AUTO_POZNAMKA}</p></>}

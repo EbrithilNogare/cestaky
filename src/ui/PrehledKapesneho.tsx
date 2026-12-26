@@ -5,6 +5,7 @@ import { PROCENTA_KAPESNEHO } from '../vypocet/typy'
 import { platneKapesne } from '../vypocet/stravne'
 import { Zlomek, procent, zl } from '../vypocet/zlomek'
 import { Prepinac, Text, Vyber, datum } from './prvky'
+import { Predpisy } from './Predpisy'
 
 const DOBY: Record<string, Zlomek> = { '3': Zlomek.z(1n), '2': Zlomek.z(2n, 3n), '1': Zlomek.z(1n, 3n) }
 
@@ -30,6 +31,6 @@ export function PrehledKapesneho({ sazby }: { sazby: Sazby }) {
       {staty.length === 0 ? <p>Takový stát ve vyhlášce není. Platí pro něj sazba pro neuvedená území.</p> :
         <div class="tabulka"><table class="prehled"><thead><tr><th scope="col">Stát</th><th scope="col">Měna</th><th scope="col" class="p">Stravné</th>{PROCENTA_KAPESNEHO.map(p => <th scope="col" class="p">{p} %</th>)}<th scope="col" class="p vlastni"><label><input type="text" inputMode="decimal" autocomplete="off" aria-label="Vlastní procento kapesného" placeholder="2,5" value={vlastni} onInput={e => setVlastni(e.currentTarget.value)} /> %</label></th></tr></thead>
           <tbody>{staty.map(s => { const z = zl(s.sazba).krat(DOBY[doba]); return <tr key={s.id}><th scope="row">{s.nazev}</th><td>{s.mena}</td><td class="p">{c(z)}</td>{PROCENTA_KAPESNEHO.map(p => <td class="p">{c(z.krat(procent(p)))}</td>)}<td class="p vlastni">{ok ? c(z.krat(procent(vlastni))) : ''}</td></tr> })}</tbody></table></div>}
-      <p class="napoveda">Zdroj sazeb: {o.predpis}</p>
+      <p class="napoveda">Zdroj sazeb: <Predpisy text={o.predpis} /></p>
     </section></div>
 }

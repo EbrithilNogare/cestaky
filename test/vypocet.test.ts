@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import kurzy2026 from '../src/data/kurzy2026.txt?raw'
 import { autoCelkem, spocitej } from '../src/vypocet/cesta'
 import { dohromadyKc, duvody } from '../src/ui/Vysledek'
+import { zminky } from '../src/ui/Predpisy'
 import { ctiRocni, ctiVlozeny, volno } from '../src/vypocet/meny'
 import { kopieCesty, novaCesta, novaHranice, noveId, VYCHOZI_NASTAVENI } from '../src/vypocet/nova'
 import { sazbaKeDni, sazbaStatu, seznamStatu, VYCHOZI_SAZBY as S, zkontrolujSazby } from '../src/vypocet/sazby'
@@ -221,6 +222,32 @@ describe('auto celkem za cestu', () => {
     expect(dohromadyKc(autoCelkem(r.polozky)[1].castky, r)!.replace(/\s/g, ' ')).toContain('1 774,00 Kč') // 794 + 40 × 24,50
   })
   it('bez auta nic', () => expect(text(tuz('2027-03-02T08:00', '2027-03-02T17:00')).a).toEqual([]))
+})
+
+describe('vysvětlení částek za auto', () => {
+  const polozky = (x: Partial<Cesta['auto']>) => {
+    const c = tuz('2026-07-01T08:00', '2026-07-01T20:00')
+    c.auto = { ...c.auto, pouzito: true, palivo: 'nafta', spotreba: '5', jizdy: [{ id: 'a', datum: '2026-07-01', popis: '', km: '300', kmZahr: '' }], ...x }
+    return run(c).polozky.filter(p => p.auto)
+  }
+  it('přívěs', () => {
+    const [km, ph] = polozky({ prives: true })
+    expect([km.detail, km.castka.text()]).toEqual(['300 km × 6,785 Kč', '2035.50'])
+    expect(km.rozpis).toEqual(['Sazba 6,785 Kč za km = 5,90 Kč (573/2025 Sb.) + 0,885 Kč, tj. 15 % za přívěs (§ 157 odst. 4 zákoníku práce)'])
+    expect(ph.rozpis![0]).toBe('15,00 l = 300 km × 5,00 l na 100 km, spotřeba z technického průkazu (§ 158 odst. 4 zákoníku práce)')
+    expect(ph.rozpis![1]).toContain('průměrná cena nafty bez dokladu podle 573/2025 Sb. ve znění 78/2026 Sb.')
+  })
+  it('bez přívěsu a nákladní s přívěsem', () => {
+    expect(polozky({})[0].rozpis).toEqual(['Sazba za km 5,90 Kč (573/2025 Sb., § 157 odst. 4 zákoníku práce)'])
+    expect(polozky({ vozidlo: 'nakladni', prives: true })[0].rozpis![0]).toMatch(/^Sazba 13,57 Kč za km = 2 × 5,90 Kč .* \+ 1,77 Kč, tj\. 15 % za přívěs/)
+  })
+  it('zmínky o předpisech vedou do e-Sbírky', () => {
+    const t = '§ 157 odst. 4 zákoníku práce, 573/2025 Sb. ve znění 78/2026 a 175/2026 Sb., 1/3 sazby'
+    expect(zminky(t).map(x => x.text).join('')).toBe(t)
+    expect(zminky(t).flatMap(x => x.url ? [[x.text, x.url.replace('https://e-sbirka.gov.cz/sb/', '')]] : [])).toEqual([
+      ['§ 157 odst. 4 zákoníku práce', '2006/262'], ['573/2025 Sb.', '2025/573'], ['78/2026', '2026/78'], ['175/2026 Sb.', '2026/175'],
+    ])
+  })
 })
 
 describe('jídla mimo dobu cesty jen varují', () => {
