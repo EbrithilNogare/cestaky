@@ -81,7 +81,7 @@ export function DatumCas({ popis, hodnota, zmena, pole, klic, odhad, potvrd, pas
       <p>{druhy && <span class="prepocet">= {druhy.d !== cas.d && `${datum(druhy.d)} `}{druhy.t} {zona ? 'českého' : 'místního'} času ({posunUtc(hodnota, zona ? undefined : pasmo!.mistni)})</span>} <button type="button" class="odkaz" aria-label={`${popis}: ${zona ? 'zadat v českém čase' : 'zadat v místním čase'}`} onClick={() => zmenaPasma?.({ cesky: zona ? true : undefined })}>{zona ? 'Zadat česky' : 'Zadat místní'}</button></p></div>}
       {pasmo && !pasmo.mesta && <p class="napoveda">Časové pásmo tohoto státu neznáme, zadejte český čas.</p>}
       {spatne && <p class="hlaska chyba" role="alert">Čas zadejte od 0:00 do 23:59, například 8:30.</p>}
-      {hodnota.auto && hodnota.t && <Souhlasi popis={popis} text="Předvyplněno podle předchozího času." akce={() => posli(cas.d, cas.t)} />}
+      {hodnota.auto && hodnota.t && <Souhlasi popis={popis} text={hodnota.podleTam ? 'Odhad podle délky cesty tam.' : 'Předvyplněno podle předchozího času.'} akce={() => posli(cas.d, cas.t)} />}
       {potvrd && <Souhlasi popis={popis} {...potvrd} />}
       {pole && <Hlasky pole={pole} />}</div>
   </div>

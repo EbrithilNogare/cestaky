@@ -1,7 +1,7 @@
 import { mistniCas } from './pasma'
 import type { Cas, Cesta, Nastaveni } from './typy'
 import { dalsiDen } from './sazby'
-import { minuty } from './useky'
+import { minuty, naCas } from './useky'
 
 const DEN = /^\d{4}-\d\d-\d\d$/
 /** Noci od příjezdu do cíle po odjezd zpět. Noci uvnitř přerušení hradí zaměstnanec. */
@@ -18,8 +18,19 @@ export function pocetNoci(c: Cesta, n: Nastaveni): number | null {
   }
   return r
 }
+/** Návrat se odhadne jako odjezd zpět plus doba, kterou trvala cesta tam. */
+function odhadniNavrat(c: Cesta) {
+  const [odjezd, prijezd, zpet] = [c.start.cas, c.cil.cas, c.zpet.cas].map(x => x.auto ? null : minuty(x))
+  const k = c.konec.cas
+  if (odjezd === null || prijezd === null || zpet === null || prijezd <= odjezd || (!k.auto && (k.d || k.t))) return
+  // Čas, který uživatel sám zadal na cestě zpět, ví o návratu víc než odhad.
+  const mezi = !c.zahranicni ? [] : c.dopravaZpet === 'letadlo' ? c.letyZpet.flatMap(l => [l.odlet, l.prilet]) : c.hraniceZpet.filter(h => !h.odhad).map(h => h.cas)
+  if (mezi.some(x => !x.auto && (x.d || x.t))) return
+  c.konec.cas = { ...naCas(zpet + prijezd - odjezd), auto: true, podleTam: true }
+}
 /** Obnoví údaje, které doplnila aplikace. Co uživatel zadal nebo potvrdil, se nemění. */
 export function dopocitej(c: Cesta, n: Nastaveni) {
+  odhadniNavrat(c)
   const [tam, zpet] = c.auto.jizdy
   if (c.auto.jizdy.length === 2 && zpet.kmAuto) { zpet.km = tam.km; zpet.kmZahr = tam.kmZahr }
   const hotely = c.vydaje.filter(v => v.druh === 'ubytovani'), celkem = pocetNoci(c, n)

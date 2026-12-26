@@ -40,7 +40,7 @@ function podleVzoru<T>(vzor: T, x: unknown): T {
   const r: Record<string, any> = {}
   for (const [k, v] of Object.entries(vzor)) r[k] = Array.isArray(v) ? v : podleVzoru(v, objekt(x) ? x[k] : undefined)
   if ('d' in vzor && 't' in vzor && objekt(x)) {
-    for (const k of ['auto', 'cesky']) if (x[k] === true) r[k] = true
+    for (const k of ['auto', 'cesky', 'podleTam']) if (x[k] === true) r[k] = true
     if (typeof x.zona === 'string') r.zona = x.zona
   }
   return r as T

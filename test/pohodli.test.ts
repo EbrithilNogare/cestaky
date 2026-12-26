@@ -120,3 +120,14 @@ it('částka nad limitem je napsaná česky a u pole se neopakuje', () => {
   expect(z.find(x => x.limit)).toMatchObject({ uPole: true, text: expect.stringContaining('2\u00a0400,00\u00a0Kč') })
   expect(z.find(x => x.text.startsWith('Počet nocí'))?.uPole).toBe(true)
 })
+it('návrat se předvyplní z odjezdu zpět a délky cesty tam, zadaný se nemění', () => {
+  const c = cesta(); c.konec.cas = cas('', '')
+  dopocitej(c, N); expect(c.konec.cas).toEqual({ d: '2026-03-05', t: '18:00', auto: true, podleTam: true })
+  c.zpet.cas.t = '22:30'; dopocitej(c, N); expect(c.konec.cas).toMatchObject({ d: '2026-03-06', t: '01:30' })
+  c.cil.cas.t = '10:00'; dopocitej(c, N); expect(c.konec.cas.t).toBe('02:30')
+  const s = prazdnyStav(); s.cesty = [c]; expect(precti(JSON.stringify(s))!.cesty[0].konec.cas.podleTam).toBe(true)
+  c.konec.cas = cas('2026-03-06', '05:00'); dopocitej(c, N); expect(c.konec.cas).toEqual(cas('2026-03-06', '05:00'))
+  // Nepotvrzený příjezd do cíle nebo čas zadaný na cestě zpět odhad nedovolí.
+  const d = cesta(); d.konec.cas = cas('', ''); d.cil.cas.auto = true; dopocitej(d, N); expect(d.konec.cas.t).toBe('')
+  delete d.cil.cas.auto; d.zahranicni = true; d.hraniceZpet[0] = { ...d.hraniceZpet[0], odhad: false, cas: cas('2026-03-05', '17:00') }; dopocitej(d, N); expect(d.konec.cas.t).toBe('')
+})
